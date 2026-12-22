@@ -5,8 +5,8 @@ Thank you for your interest in contributing to Quizmaster! This document provide
 ## Development Setup
 
 1. **Prerequisites**
-   - Node.js 20 LTS or higher
-   - pnpm 9 or higher
+   - Node.js 26 or higher
+   - pnpm 10
 
 2. **Clone and Install**
    ```bash
