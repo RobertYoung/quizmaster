@@ -30,6 +30,7 @@ type ScoreAction =
   | { type: 'REMOVE_TEAM'; payload: string }
   | { type: 'UPDATE_SCORE'; payload: { teamId: string; categoryId: string; points: number } }
   | { type: 'TOGGLE_QUESTION_AWARD'; payload: { teamId: string; questionId: string; categoryId: string; points: number } }
+  | { type: 'SET_QUESTION_WINNER'; payload: { teamId: string | null; questionId: string; categoryId: string; points: number } }
   | { type: 'RESET_SCORES' }
   | { type: 'RESTORE_STATE'; payload: ScoreState }
 
@@ -142,6 +143,14 @@ function scoreReducer(state: ScoreState, action: ScoreAction): ScoreState {
       }
     }
 
+    case 'SET_QUESTION_WINNER': {
+      const { teamId, questionId, categoryId, points } = action.payload
+      const toggle = (current: ScoreState, award: QuestionAward) =>
+        scoreReducer(current, { type: 'TOGGLE_QUESTION_AWARD', payload: { ...award, questionId, categoryId } })
+      const cleared = (state.questionAwards[questionId] ?? []).reduce(toggle, state)
+      return teamId === null ? cleared : toggle(cleared, { teamId, points })
+    }
+
     case 'RESET_SCORES':
       localStorage.removeItem(STORAGE_KEY)
       return initialState
@@ -161,6 +170,7 @@ interface ScoreContextValue {
   removeTeam: (id: string) => void
   awardPoints: (teamId: string, categoryId: string, points: number) => void
   toggleQuestionAward: (teamId: string, questionId: string, categoryId: string, points: number) => void
+  setQuestionWinner: (teamId: string | null, questionId: string, categoryId: string, points: number) => void
   getQuestionAwards: (questionId: string) => QuestionAward[]
   getTeamScore: (teamId: string) => number
   getLeaderboard: () => Array<{ team: Team; score: number }>
@@ -182,6 +192,8 @@ export function ScoreProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'UPDATE_SCORE', payload: { teamId, categoryId, points } })
   const toggleQuestionAward = (teamId: string, questionId: string, categoryId: string, points: number) =>
     dispatch({ type: 'TOGGLE_QUESTION_AWARD', payload: { teamId, questionId, categoryId, points } })
+  const setQuestionWinner = (teamId: string | null, questionId: string, categoryId: string, points: number) =>
+    dispatch({ type: 'SET_QUESTION_WINNER', payload: { teamId, questionId, categoryId, points } })
   const getQuestionAwards = (questionId: string) => state.questionAwards[questionId] ?? []
 
   const getTeamScore = (teamId: string) => state.scores[teamId]?.totalScore ?? 0
@@ -200,6 +212,7 @@ export function ScoreProvider({ children }: { children: ReactNode }) {
         removeTeam,
         awardPoints,
         toggleQuestionAward,
+        setQuestionWinner,
         getQuestionAwards,
         getTeamScore,
         getLeaderboard,

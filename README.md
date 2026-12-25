@@ -27,6 +27,10 @@ A presentation-style quiz web application for hosting pub quiz nights and trivia
 |------------|---------|
 | ![Scoreboard](screenshots/05-scoreboard.png) | ![Results](screenshots/06-results.png) |
 
+| Catchphrase | Zoom |
+|-------------|------|
+| ![Catchphrase](screenshots/07-catchphrase.jpg) | ![Zoom](screenshots/08-zoom.jpg) |
+
 ## Getting Started
 
 ```bash
@@ -62,6 +66,12 @@ pnpm preview
 | ← | Previous question |
 | S | Toggle scoreboard |
 | F | Toggle fullscreen |
+| 1-9 | Open a tile (catchphrase questions) |
+| Z | Zoom out (zoom questions) |
+
+### Catchphrase and Zoom Questions
+
+Teams take turns to choose a numbered tile or zoom out from a close-up. The first look is worth 10 points and each extra one costs a point, down to 2. When a team calls stop, click its name to lock the board, then mark the guess right or wrong. The answer stays hidden until the clue ends, so the host needs the answers to hand.
 
 ## Testing
 
@@ -103,7 +113,7 @@ export const myQuiz: QuestionSet = {
           id: 'q1',
           categoryId: 'category-1',
           questionNumber: 1,
-          type: 'text',  // or 'multiple-choice' or 'picture'
+          type: 'text',  // or 'multiple-choice', 'picture' or 'catchphrase'
           questionText: 'Your question here?',
           answer: 'The answer',
           acceptableAnswers: ['Alternative answer'],  // optional

@@ -16,13 +16,13 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, onPr
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="flex flex-col items-center justify-center text-center px-8"
+      className="w-full flex flex-col items-center justify-center text-center px-8"
     >
       <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 15 }}
-        className="text-8xl md:text-9xl mb-8"
+        className={category.rules ? 'text-7xl md:text-8xl mb-4' : 'text-8xl md:text-9xl mb-8'}
       >
         {category.icon}
       </motion.div>
@@ -56,6 +56,19 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, onPr
         </motion.p>
       )}
 
+      {category.rules && (
+        <motion.ul
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.55 }}
+          className="text-left text-slate-200 text-lg md:text-2xl max-w-3xl mb-6 space-y-2 list-disc pl-6"
+        >
+          {category.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </motion.ul>
+      )}
+
       <motion.p
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -69,7 +82,7 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, onPr
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="flex gap-4"
+        className="flex flex-wrap justify-center gap-4"
       >
         {canGoPrevious && onPrevious && (
           <motion.button

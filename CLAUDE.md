@@ -31,10 +31,11 @@ Two React Context providers wrap the app:
 
 ### Question Types
 
-Defined in `src/types/question.ts`. Three question types supported:
+Defined in `src/types/question.ts`. Four question types supported:
 - `text` - Simple text answer
 - `multiple-choice` - Options with correct index highlighted on reveal
 - `picture` - Image with text answer
+- `catchphrase` - Picture hidden behind nine numbered tiles, or shown as a close-up that zooms out in nine steps when `zoom` is set. Worth fewer points as more is shown. Rules live in `src/context/catchphrase.ts`, per-clue progress in QuizContext and the award in ScoreContext
 
 ### Question Data
 
@@ -49,6 +50,7 @@ Each `QuestionSet` has: id, name, description, icon, and a `categories` array. E
 ### Key Components
 
 - `QuestionCard` - Renders question based on type, handles answer reveal animation
+- `CatchphraseCard` - Tile or zoom board, stop and guess controls, and answer for `catchphrase` questions
 - `HostControls` - Fixed bottom bar with Previous/Reveal/Next buttons and keyboard hint
 - `Scoreboard` - Modal overlay showing team rankings
 - `SectionIntro` - Category intro page shown before each category's questions
