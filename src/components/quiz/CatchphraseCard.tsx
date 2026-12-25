@@ -10,8 +10,8 @@ interface CatchphraseCardProps {
   teams: Team[]
   startingTeamIndex: number
   winnerTeamId: string | null
-  onAction: (action: CatchphraseAction) => void
-  onSetWinner: (teamId: string | null) => void
+  onAction?: (action: CatchphraseAction) => void
+  onSetWinner?: (teamId: string | null) => void
 }
 
 function TeamLabel({ team }: { team: Team }) {
@@ -43,7 +43,13 @@ export default function CatchphraseCard({
   const { zoom } = question
   const turnLabel = zoom ? 'Zoom turn' : 'Choose a tile'
   const isConcealed = openedCount === 0 && !clue.finished
-  const zoomOut = () => onAction({ type: 'OPEN_TILE', tile: openedCount + 1 })
+  const zoomOut = () => onAction?.({ type: 'OPEN_TILE', tile: openedCount + 1 })
+  const boardWidth = onAction
+    ? 'w-full lg:self-start lg:w-[min(62vw,calc((100svh-20rem)*1.5))] max-lg:max-w-[calc((100svh-26rem)*1.5)] min-w-[min(100%,20rem)]'
+    : 'w-[46rem]'
+  const coverClass = `absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 text-amber-100 bg-teal-700 transition-opacity duration-300 motion-reduce:transition-none enabled:hover:brightness-125 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white ${
+    isConcealed ? '' : 'opacity-0 pointer-events-none'
+  }`
 
   return (
     <MotionConfig reducedMotion="user">
@@ -58,7 +64,7 @@ export default function CatchphraseCard({
         <div className="flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-8">
           <div
             data-testid="catchphrase-board"
-            className={`relative aspect-[3/2] shrink-0 w-full lg:self-start lg:w-[min(62vw,calc((100svh-20rem)*1.5))] max-lg:max-w-[calc((100svh-26rem)*1.5)] min-w-[min(100%,20rem)] rounded-2xl overflow-hidden bg-slate-900 shadow-2xl ring-4 ${
+            className={`relative aspect-[3/2] shrink-0 ${boardWidth} rounded-2xl overflow-hidden bg-slate-900 shadow-2xl ring-4 ${
               isGuessing ? 'ring-red-500' : 'ring-amber-300'
             }`}
           >
@@ -74,14 +80,16 @@ export default function CatchphraseCard({
                 }
               }
             />
-            {zoom ? (
+            {zoom && !onAction ? (
+              <div data-testid="zoom-cover" className={coverClass}>
+                <span className="text-9xl">🔍</span>
+              </div>
+            ) : zoom ? (
               <button
                 aria-label="Show close-up"
                 disabled={!isConcealed}
                 onClick={zoomOut}
-                className={`absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 text-amber-100 bg-teal-700 transition-opacity duration-300 motion-reduce:transition-none enabled:hover:brightness-125 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white ${
-                  isConcealed ? '' : 'opacity-0 pointer-events-none'
-                }`}
+                className={coverClass}
               >
                 <span className="text-7xl md:text-9xl">🔍</span>
                 <span className="text-2xl md:text-4xl font-black">Show close-up</span>
@@ -90,15 +98,23 @@ export default function CatchphraseCard({
               <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
                 {TILES.map((tile) => {
                   const isOpen = clue.finished || clue.openedTiles.includes(tile)
+                  const tileClass = `flex items-center justify-center font-black text-6xl md:text-8xl text-amber-100 border-2 border-white/20 shadow-[0_0_0_1px_#0f172a] transition duration-300 motion-reduce:transition-none enabled:hover:brightness-125 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white ${
+                    tile % 2 === 0 ? 'bg-rose-700' : 'bg-teal-700'
+                  } ${isOpen ? 'opacity-0 scale-75 pointer-events-none' : ''}`
+                  if (!onAction) {
+                    return (
+                      <div key={tile} data-testid={`tile-${tile}`} className={tileClass}>
+                        {tile}
+                      </div>
+                    )
+                  }
                   return (
                     <button
                       key={tile}
                       aria-label={`Tile ${tile}`}
                       disabled={isOpen || isGuessing}
                       onClick={() => onAction({ type: 'OPEN_TILE', tile })}
-                      className={`flex items-center justify-center font-black text-6xl md:text-8xl text-amber-100 border-2 border-white/20 shadow-[0_0_0_1px_#0f172a] transition duration-300 motion-reduce:transition-none enabled:hover:brightness-125 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white ${
-                        tile % 2 === 0 ? 'bg-rose-700' : 'bg-teal-700'
-                      } ${isOpen ? 'opacity-0 scale-75 pointer-events-none' : ''}`}
+                      className={tileClass}
                     >
                       {tile}
                     </button>
@@ -131,7 +147,7 @@ export default function CatchphraseCard({
                     {winner ? `${winner.name}: +${points} points` : 'No points awarded'}
                   </p>
                 )}
-                {teams.length > 0 && openedCount > 0 && (
+                {onSetWinner && teams.length > 0 && openedCount > 0 && (
                   <div>
                     <p className="text-slate-400 text-sm mb-2 text-center">Correct the {points} point award:</p>
                     <div className="grid grid-cols-2 gap-2">
@@ -170,7 +186,7 @@ export default function CatchphraseCard({
                   </p>
                 </div>
 
-                {isGuessing ? (
+                {onAction && isGuessing && (
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => onAction({ type: 'MARK_CORRECT' })}
@@ -191,9 +207,11 @@ export default function CatchphraseCard({
                       Cancel stop
                     </button>
                   </div>
-                ) : (
+                )}
+
+                {!isGuessing && (
                   <div>
-                    {zoom && !isConcealed && !allTilesOpen && (
+                    {onAction && zoom && !isConcealed && !allTilesOpen && (
                       <button
                         onClick={(e) => e.detail < 2 && zoomOut()}
                         className="w-full mb-2 py-2 rounded-xl text-xl font-bold bg-teal-700 hover:bg-teal-600 transition-colors"
@@ -204,25 +222,38 @@ export default function CatchphraseCard({
                     <p className="text-slate-300 text-lg mb-1">
                       {isConcealed
                         ? `Teams take turns to ${zoom ? 'zoom out from a close-up' : 'choose a numbered tile'}. The first look is worth ${question.points} points and each extra one costs a point. Any team can then shout “Stop!” to guess.`
-                        : 'Who said stop?'}
+                        : onAction
+                          ? 'Who said stop?'
+                          : 'Know it? Shout “Stop!” to guess.'}
                     </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {players.map((team) => {
-                        const isBlocked = clue.wrongTeamIds.includes(team.id)
-                        return (
-                          <button
-                            key={team.id}
-                            aria-label={`Stop: ${team.name}`}
-                            disabled={openedCount === 0 || isBlocked}
-                            onClick={() => onAction({ type: 'STOP', teamId: team.id })}
-                            className="min-w-0 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-base md:text-lg font-bold border-2 border-red-400 bg-red-900 hover:bg-red-800 disabled:border-slate-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
-                          >
+                    {!onAction &&
+                      players
+                        .filter((team) => clue.wrongTeamIds.includes(team.id))
+                        .map((team) => (
+                          <p key={team.id} className="flex items-center gap-2 text-xl text-slate-400">
                             <TeamLabel team={team} />
-                            {isBlocked && <span className="shrink-0 text-sm font-normal">✗ wrong</span>}
-                          </button>
-                        )
-                      })}
-                    </div>
+                            <span className="shrink-0">✗ wrong</span>
+                          </p>
+                        ))}
+                    {onAction && (
+                      <div className="grid grid-cols-2 gap-2">
+                        {players.map((team) => {
+                          const isBlocked = clue.wrongTeamIds.includes(team.id)
+                          return (
+                            <button
+                              key={team.id}
+                              aria-label={`Stop: ${team.name}`}
+                              disabled={openedCount === 0 || isBlocked}
+                              onClick={() => onAction({ type: 'STOP', teamId: team.id })}
+                              className="min-w-0 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-base md:text-lg font-bold border-2 border-red-400 bg-red-900 hover:bg-red-800 disabled:border-slate-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
+                            >
+                              <TeamLabel team={team} />
+                              {isBlocked && <span className="shrink-0 text-sm font-normal">✗ wrong</span>}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
               </>

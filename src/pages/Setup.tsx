@@ -5,9 +5,10 @@ import { useScore } from '../context/ScoreContext'
 interface SetupProps {
   onStartQuiz: () => void
   onBack: () => void
+  onPresent?: () => void
 }
 
-export default function Setup({ onStartQuiz, onBack }: SetupProps) {
+export default function Setup({ onStartQuiz, onBack, onPresent }: SetupProps) {
   const { state, addTeam, removeTeam } = useScore()
   const [teamName, setTeamName] = useState('')
 
@@ -105,6 +106,18 @@ export default function Setup({ onStartQuiz, onBack }: SetupProps) {
             Start Quiz
           </button>
         </div>
+
+        {onPresent && (
+          <div className="mt-8 text-center">
+            <button
+              onClick={onPresent}
+              className="border border-slate-600 hover:bg-slate-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              Present on second screen
+            </button>
+            <p className="text-slate-400 text-sm mt-2">Questions on the TV, answers and controls on this screen</p>
+          </div>
+        )}
       </motion.div>
     </div>
   )

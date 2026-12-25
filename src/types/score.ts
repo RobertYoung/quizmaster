@@ -14,3 +14,8 @@ export interface QuizScores {
   teams: Team[]
   scores: Record<string, TeamScore>
 }
+
+export interface LeaderboardEntry {
+  team: Team
+  score: number
+}

@@ -29,6 +29,10 @@ Two React Context providers wrap the app:
 
 - **ScoreContext** (`src/context/ScoreContext.tsx`) - Team management and scoring. Handles adding teams, awarding points per category, and leaderboard calculation.
 
+### Presenter Mode
+
+`main.tsx` renders `pages/Audience.tsx` instead of `App` when the URL has `?audience`. The host window owns all state and posts an `AudienceView` to the window it opened (`src/context/usePresenter.ts`). `src/context/audienceView.ts` decides what the TV may see, so add new question fields there when they should be public. The audience window never reads or writes game state and goes blank without a live host.
+
 ### Question Types
 
 Defined in `src/types/question.ts`. Four question types supported:
@@ -53,4 +57,5 @@ Each `QuestionSet` has: id, name, description, icon, and a `categories` array. E
 - `CatchphraseCard` - Tile or zoom board, stop and guess controls, and answer for `catchphrase` questions
 - `HostControls` - Fixed bottom bar with Previous/Reveal/Next buttons and keyboard hint
 - `Scoreboard` - Modal overlay showing team rankings
+- `PresenterBar` and `PrivateNotes` - Host-only connection status, answers, scores and next question in presenter mode
 - `SectionIntro` - Category intro page shown before each category's questions

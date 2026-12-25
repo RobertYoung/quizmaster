@@ -5,16 +5,17 @@ interface QuestionCardProps {
   question: Question
   isAnswerRevealed: boolean
   categoryColor: string
+  isWide?: boolean
 }
 
-export default function QuestionCard({ question, isAnswerRevealed, categoryColor }: QuestionCardProps) {
+export default function QuestionCard({ question, isAnswerRevealed, categoryColor, isWide = false }: QuestionCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="relative"
+      className={isWide && isAnswerRevealed ? 'relative grid grid-cols-[3fr_2fr] items-center gap-6' : 'relative'}
     >
       {/* Question */}
       <div
@@ -77,42 +78,44 @@ export default function QuestionCard({ question, isAnswerRevealed, categoryColor
       </div>
 
       {/* Answer Reveal */}
-      <motion.div
-        initial={false}
-        animate={{
-          opacity: isAnswerRevealed ? 1 : 0,
-          y: isAnswerRevealed ? 0 : 20,
-          scale: isAnswerRevealed ? 1 : 0.9,
-        }}
-        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-        className="mt-6 bg-emerald-500 rounded-xl p-6 md:p-8 shadow-xl"
-        style={{ pointerEvents: isAnswerRevealed ? 'auto' : 'none' }}
-      >
-        <p className="text-emerald-100 text-lg mb-2">Answer</p>
-        <p className="text-answer font-bold text-white">{question.answer}</p>
-        {question.answerImageUrl && (
-          <img
-            src={question.answerImageUrl}
-            alt={question.answerImageAlt || 'Answer image'}
-            className="max-h-64 mx-auto rounded-xl shadow-lg mt-4"
-          />
-        )}
-        {question.funFact && (
-          <p className="text-emerald-100 mt-4 text-lg">
-            Fun fact: {question.funFact}
-          </p>
-        )}
-        {question.sourceUrl && (
-          <a
-            href={question.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-4 text-emerald-200 hover:text-white text-sm underline underline-offset-2 transition-colors"
-          >
-            Source ↗
-          </a>
-        )}
-      </motion.div>
+      {question.answer && (
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.9 }}
+          animate={{
+            opacity: isAnswerRevealed ? 1 : 0,
+            y: isAnswerRevealed ? 0 : 20,
+            scale: isAnswerRevealed ? 1 : 0.9,
+          }}
+          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+          className={`${isWide ? '' : 'mt-6'} bg-emerald-500 rounded-xl p-6 md:p-8 shadow-xl`}
+          style={{ pointerEvents: isAnswerRevealed ? 'auto' : 'none' }}
+        >
+          <p className="text-emerald-100 text-lg mb-2">Answer</p>
+          <p className="text-answer font-bold text-white">{question.answer}</p>
+          {question.answerImageUrl && (
+            <img
+              src={question.answerImageUrl}
+              alt={question.answerImageAlt || 'Answer image'}
+              className="max-h-64 mx-auto rounded-xl shadow-lg mt-4"
+            />
+          )}
+          {question.funFact && (
+            <p className="text-emerald-100 mt-4 text-lg">
+              Fun fact: {question.funFact}
+            </p>
+          )}
+          {question.sourceUrl && (
+            <a
+              href={question.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block mt-4 text-emerald-200 hover:text-white text-sm underline underline-offset-2 transition-colors"
+            >
+              Source ↗
+            </a>
+          )}
+        </motion.div>
+      )}
     </motion.div>
   )
 }
