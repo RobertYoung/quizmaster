@@ -4,6 +4,7 @@ import { AudienceView, QuestionView } from '../context/audienceView'
 import { AudienceMessage, HEARTBEAT_MS, HostMessage, TIMEOUT_MS } from '../context/presenterChannel'
 import CatchphraseCard from '../components/quiz/CatchphraseCard'
 import QuestionCard from '../components/quiz/QuestionCard'
+import JoinPanel from '../components/room/JoinPanel'
 import SectionIntro from '../components/quiz/SectionIntro'
 import Leaderboard from '../components/scoring/Leaderboard'
 import PreResults from './PreResults'
@@ -158,6 +159,15 @@ function AudienceScreen({ view }: { view: AudienceView }) {
               </li>
             ))}
           </ul>
+        </div>
+      )
+    case 'join':
+      return (
+        <div className="max-w-5xl mx-auto text-white">
+          <h1 className="text-5xl font-bold text-center mb-10">
+            {view.setIcon} {view.setName}
+          </h1>
+          <JoinPanel details={view.join} teams={view.teams} />
         </div>
       )
     case 'intro':

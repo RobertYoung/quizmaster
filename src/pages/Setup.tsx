@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useScore } from '../context/ScoreContext'
 
@@ -6,9 +6,10 @@ interface SetupProps {
   onStartQuiz: () => void
   onBack: () => void
   onPresent?: () => void
+  phoneSetup?: ReactNode
 }
 
-export default function Setup({ onStartQuiz, onBack, onPresent }: SetupProps) {
+export default function Setup({ onStartQuiz, onBack, onPresent, phoneSetup }: SetupProps) {
   const { state, addTeam, removeTeam } = useScore()
   const [teamName, setTeamName] = useState('')
 
@@ -90,6 +91,8 @@ export default function Setup({ onStartQuiz, onBack, onPresent }: SetupProps) {
             </p>
           )}
         </div>
+
+        {phoneSetup}
 
         <div className="flex gap-4 justify-center">
           <button

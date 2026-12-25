@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react'
+import { CSSProperties, useState, useEffect } from 'react'
 import { QuizProvider, useQuiz } from './context/QuizContext'
 import { ScoreProvider, useScore } from './context/ScoreContext'
 import { AudienceView, publicCategory, publicQuestion } from './context/audienceView'
 import { usePresenter } from './context/usePresenter'
 import { getQuestionSetById } from './data/questions'
+import { phoneStage } from './room/phoneStage'
+import { Buzz } from './room/protocol'
+import { usePhoneRoom } from './room/usePhoneRoom'
 import Home from './pages/Home'
 import Setup from './pages/Setup'
 import Quiz from './pages/Quiz'
@@ -12,6 +15,9 @@ import Results from './pages/Results'
 import SettingsMenu from './components/settings/SettingsMenu'
 import PresenterBar from './components/presenter/PresenterBar'
 import PrivateNotes from './components/presenter/PrivateNotes'
+import JoinDialog from './components/room/JoinDialog'
+import PhoneSetup from './components/room/PhoneSetup'
+import RoomBar from './components/room/RoomBar'
 
 export type Page = 'home' | 'setup' | 'quiz' | 'pre-results' | 'results'
 
@@ -30,7 +36,7 @@ function getInitialPage(): Page {
   return 'home'
 }
 
-function useAudienceView(page: Page, isScoreboardShown: boolean): AudienceView {
+function useGameView(page: Page): AudienceView {
   const { state, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber, currentClue, currentClueIndex } = useQuiz()
   const { state: scoreState, getLeaderboard } = useScore()
   const { teams } = scoreState
@@ -43,7 +49,6 @@ function useAudienceView(page: Page, isScoreboardShown: boolean): AudienceView {
     const questionSet = getQuestionSetById(state.questionSetId)
     return { screen: 'welcome', setName: questionSet?.name ?? '', setIcon: questionSet?.icon ?? '', teams }
   }
-  if (isScoreboardShown) return { screen: 'scoreboard', leaderboard: getLeaderboard() }
   if (state.showingSectionIntro) return { screen: 'intro', category: publicCategory(currentCategory) }
 
   const awards = scoreState.questionAwards[currentQuestion.id] ?? []
@@ -70,9 +75,37 @@ function useAudienceView(page: Page, isScoreboardShown: boolean): AudienceView {
 function Game() {
   const [currentPage, setCurrentPage] = useState<Page>(getInitialPage)
   const [showScoreboard, setShowScoreboard] = useState(false)
-  const { state, dispatch } = useQuiz()
+  const [isJoinShown, setIsJoinShown] = useState(false)
+  const { state, dispatch, currentQuestion } = useQuiz()
   const { state: scoreState, getLeaderboard } = useScore()
-  const view = useAudienceView(currentPage, showScoreboard)
+  const { teams } = scoreState
+  const gameView = useGameView(currentPage)
+  const isPlaying = gameView.screen === 'intro' || gameView.screen === 'question'
+
+  const stopClue = (buzz: Buzz) => {
+    if (currentPage !== 'quiz' || state.showingSectionIntro || currentQuestion?.id !== buzz.questionId) return
+    dispatch({
+      type: 'UPDATE_CATCHPHRASE',
+      payload: { questionId: buzz.questionId, action: { type: 'STOP', teamId: buzz.teamId } },
+    })
+  }
+  const phones = usePhoneRoom(teams, phoneStage(gameView, showScoreboard || isJoinShown), stopClue)
+  const { room } = phones
+
+  const getAudienceView = (): AudienceView => {
+    if (room && (gameView.screen === 'welcome' || isJoinShown)) {
+      const questionSet = getQuestionSetById(state.questionSetId)
+      return {
+        screen: 'join',
+        setName: questionSet?.name ?? '',
+        setIcon: questionSet?.icon ?? '',
+        teams,
+        join: { url: room.url, code: room.code, joinedTeamIds: room.seats.map((seat) => seat.teamId) },
+      }
+    }
+    return isPlaying && showScoreboard ? { screen: 'scoreboard', leaderboard: getLeaderboard() } : gameView
+  }
+  const view = getAudienceView()
   const presenter = usePresenter(view)
   const { isPresenting } = presenter
 
@@ -84,6 +117,7 @@ function Game() {
   const goTo = (page: Page) => {
     setShowScoreboard(false)
     setCurrentPage(page)
+    window.scrollTo(0, 0)
   }
 
   const handleRestart = () => {
@@ -96,7 +130,14 @@ function Game() {
       case 'home':
         return <Home onStart={() => goTo('setup')} />
       case 'setup':
-        return <Setup onStartQuiz={() => goTo('quiz')} onBack={() => goTo('home')} onPresent={isPresenting ? undefined : presenter.open} />
+        return (
+          <Setup
+            onStartQuiz={() => goTo('quiz')}
+            onBack={() => goTo('home')}
+            onPresent={isPresenting ? undefined : presenter.open}
+            phoneSetup={phones.isAvailable && <PhoneSetup phones={phones} teams={teams} />}
+          />
+        )
       case 'quiz':
         return (
           <Quiz
@@ -105,6 +146,8 @@ function Game() {
             setShowScoreboard={setShowScoreboard}
             isPresenting={isPresenting}
             onPresent={presenter.open}
+            phones={phones}
+            areNotesVisible={presenter.areNotesVisible}
           />
         )
       case 'pre-results':
@@ -123,11 +166,35 @@ function Game() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800">
-      <SettingsMenu onResetGame={() => goTo('home')} onPresent={isPresenting ? undefined : presenter.open} />
-      <PresenterBar presenter={presenter} view={view} />
+    <div
+      className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800"
+      style={
+        {
+          '--room-bar-height': room ? '3rem' : '0rem',
+          '--bars-height': `calc(${isPresenting ? '4rem' : '0rem'} + var(--room-bar-height))`,
+        } as CSSProperties
+      }
+    >
+      <SettingsMenu
+        onResetGame={() => goTo('home')}
+        onPresent={isPresenting ? undefined : presenter.open}
+        onShowPhones={phones.isAvailable && currentPage !== 'setup' ? () => setIsJoinShown(true) : undefined}
+      />
+      <div className="sticky top-0 z-30">
+        <PresenterBar presenter={presenter} view={view} />
+        <RoomBar
+          phones={phones}
+          teamCount={teams.length}
+          onShowJoin={currentPage === 'setup' ? undefined : () => setIsJoinShown(true)}
+        />
+      </div>
+      {isJoinShown && (
+        <JoinDialog onClose={() => setIsJoinShown(false)}>
+          <PhoneSetup phones={phones} teams={teams} />
+        </JoinDialog>
+      )}
       <div className={isPresenting ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]' : ''}>
-        <div className={isPresenting ? '[&_.min-h-screen]:min-h-[calc(100vh-4rem)]' : ''}>{renderPage()}</div>
+        <div className={isPresenting || room ? '[&_.min-h-screen]:min-h-[calc(100vh-var(--bars-height))]' : ''}>{renderPage()}</div>
         {isPresenting && <PrivateNotes presenter={presenter} page={currentPage} />}
       </div>
     </div>

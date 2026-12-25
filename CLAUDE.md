@@ -9,7 +9,8 @@ pnpm dev      # Start development server (http://localhost:5173)
 pnpm build    # TypeScript check + production build
 pnpm lint     # Run ESLint
 pnpm preview  # Preview production build
-pnpm test     # Run Playwright tests
+pnpm phones   # Build and run the quiz with team phones (http://localhost:4180)
+pnpm test     # Build, then run phone service tests and Playwright tests
 pnpm test:ui  # Run Playwright tests with interactive UI
 ```
 
@@ -32,6 +33,14 @@ Two React Context providers wrap the app:
 ### Presenter Mode
 
 `main.tsx` renders `pages/Audience.tsx` instead of `App` when the URL has `?audience`. The host window owns all state and posts an `AudienceView` to the window it opened (`src/context/usePresenter.ts`). `src/context/audienceView.ts` decides what the TV may see, so add new question fields there when they should be public. The audience window never reads or writes game state and goes blank without a live host.
+
+### Team Phones
+
+`server/main.ts` is an optional Node service with no runtime dependencies, run by `pnpm phones`. It serves the built app and host API on loopback only, and a separate listener for `server/phone/` on the chosen LAN address while a room is open. It marks the page it serves with a `quizmaster-phones` meta tag, and without that tag the app shows no phone controls and makes no phone requests.
+
+- `src/room/phoneStage.ts` decides what phones may know. Add new public fields there and in `server/hostUpdate.ts`. The service must never be sent answers or picture addresses
+- `server/room.ts` owns seats, entries and STOP order. The host window still owns all game state: `src/room/usePhoneRoom.ts` publishes the current stage and turns a buzz into the usual `STOP` action
+- `src/room/protocol.ts` holds the types shared by both sides
 
 ### Question Types
 

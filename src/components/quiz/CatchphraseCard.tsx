@@ -45,7 +45,7 @@ export default function CatchphraseCard({
   const isConcealed = openedCount === 0 && !clue.finished
   const zoomOut = () => onAction?.({ type: 'OPEN_TILE', tile: openedCount + 1 })
   const boardWidth = onAction
-    ? 'w-full lg:self-start lg:w-[min(62vw,calc((100svh-20rem)*1.5))] max-lg:max-w-[calc((100svh-26rem)*1.5)] min-w-[min(100%,20rem)]'
+    ? 'w-full lg:self-start lg:w-[min(62vw,calc((100svh-20rem-var(--room-bar-height))*1.5))] max-lg:max-w-[calc((100svh-26rem-var(--room-bar-height))*1.5)] min-w-[min(100%,20rem)]'
     : 'w-[46rem]'
   const coverClass = `absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 text-amber-100 bg-teal-700 transition-opacity duration-300 motion-reduce:transition-none enabled:hover:brightness-125 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white ${
     isConcealed ? '' : 'opacity-0 pointer-events-none'

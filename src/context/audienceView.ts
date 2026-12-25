@@ -1,3 +1,4 @@
+import type { JoinDetails } from '../components/room/JoinPanel'
 import { Category, LeaderboardEntry, Question, Team } from '../types'
 import { CatchphraseClue } from './catchphrase'
 
@@ -14,6 +15,7 @@ export interface QuestionView {
 
 export type AudienceView =
   | { screen: 'welcome'; setName: string; setIcon: string; teams: Team[] }
+  | { screen: 'join'; setName: string; setIcon: string; teams: Team[]; join: JoinDetails }
   | { screen: 'intro'; category: Category }
   | QuestionView
   | { screen: 'scoreboard'; leaderboard: LeaderboardEntry[] }
@@ -65,6 +67,8 @@ export function describeAudienceView(view: AudienceView): string {
   switch (view.screen) {
     case 'welcome':
       return 'Welcome screen'
+    case 'join':
+      return 'How to join with a phone'
     case 'intro':
       return 'Section intro'
     case 'question':

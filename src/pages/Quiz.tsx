@@ -6,9 +6,11 @@ import QuestionCard from '../components/quiz/QuestionCard'
 import CatchphraseCard from '../components/quiz/CatchphraseCard'
 import SectionIntro from '../components/quiz/SectionIntro'
 import HostControls from '../components/navigation/HostControls'
+import PhoneAnswers from '../components/room/PhoneAnswers'
 import Scoreboard from '../components/scoring/Scoreboard'
 import { CatchphraseAction, cluePoints } from '../context/catchphrase'
 import { publicQuestion } from '../context/audienceView'
+import { PhoneRoom } from '../room/usePhoneRoom'
 
 interface QuizProps {
   onFinish: () => void
@@ -16,9 +18,11 @@ interface QuizProps {
   setShowScoreboard: Dispatch<SetStateAction<boolean>>
   isPresenting: boolean
   onPresent: () => void
+  phones: PhoneRoom
+  areNotesVisible: boolean
 }
 
-export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPresenting, onPresent }: QuizProps) {
+export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPresenting, onPresent, phones, areNotesVisible }: QuizProps) {
   const { state, dispatch, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber, currentClue, currentClueIndex } = useQuiz()
   const { state: scoreState, toggleQuestionAward, setQuestionWinner, getQuestionAwards } = useScore()
 
@@ -224,8 +228,23 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
             </AnimatePresence>
           </div>
 
+          {phones.room && !currentClue && (
+            <PhoneAnswers
+              key={currentQuestion.id}
+              phones={phones}
+              questionId={currentQuestion.id}
+              points={currentQuestion.points}
+              teams={scoreState.teams}
+              awardedTeamIds={awardedTeamIds}
+              isAnswerRevealed={state.isAnswerRevealed}
+              canSeeAnswers={state.isAnswerRevealed || (isPresenting && areNotesVisible)}
+              isPresenting={isPresenting}
+              onToggleAward={handleTogglePoints}
+            />
+          )}
+
           {/* Inline Team Scoring */}
-          {!currentClue && state.isAnswerRevealed && scoreState.teams.length > 0 && (
+          {!phones.room && !currentClue && state.isAnswerRevealed && scoreState.teams.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
