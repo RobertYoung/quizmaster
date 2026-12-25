@@ -4,6 +4,7 @@ export interface Category {
   id: string
   name: string
   description?: string
+  rules?: string[]
   icon: string
   color: string
   questionCount: number

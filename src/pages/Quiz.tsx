@@ -3,17 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useQuiz } from '../context/QuizContext'
 import { useScore } from '../context/ScoreContext'
 import QuestionCard from '../components/quiz/QuestionCard'
+import CatchphraseCard from '../components/quiz/CatchphraseCard'
 import SectionIntro from '../components/quiz/SectionIntro'
 import HostControls from '../components/navigation/HostControls'
 import Scoreboard from '../components/scoring/Scoreboard'
+import { CatchphraseAction, cluePoints } from '../context/catchphrase'
 
 interface QuizProps {
   onFinish: () => void
 }
 
 export default function Quiz({ onFinish }: QuizProps) {
-  const { state, dispatch, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber } = useQuiz()
-  const { state: scoreState, toggleQuestionAward, getQuestionAwards } = useScore()
+  const { state, dispatch, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber, currentClue, currentClueIndex } = useQuiz()
+  const { state: scoreState, toggleQuestionAward, setQuestionWinner, getQuestionAwards } = useScore()
   const [showScoreboard, setShowScoreboard] = useState(false)
 
   useEffect(() => {
@@ -27,6 +29,10 @@ export default function Quiz({ onFinish }: QuizProps) {
       onFinish()
     }
   }, [state.status, onFinish])
+
+  const catchphraseId = currentQuestion?.type === 'catchphrase' ? currentQuestion.id : null
+  const isZoom = currentQuestion?.type === 'catchphrase' && currentQuestion.zoom !== undefined
+  const nextZoomStep = (currentClue?.openedTiles.length ?? 0) + 1
 
   // Keyboard navigation
   useEffect(() => {
@@ -44,6 +50,18 @@ export default function Quiz({ onFinish }: QuizProps) {
           setShowScoreboard((prev) => !prev)
         }
         return
+      }
+
+      if (catchphraseId !== null) {
+        const isRevealKey = isZoom ? e.key.toLowerCase() === 'z' : /^[1-9]$/.test(e.key)
+        if (isRevealKey && !e.repeat && !showScoreboard && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          const tile = isZoom ? nextZoomStep : Number(e.key)
+          dispatch({
+            type: 'UPDATE_CATCHPHRASE',
+            payload: { questionId: catchphraseId, action: { type: 'OPEN_TILE', tile } },
+          })
+        }
+        if (e.key === ' ') return
       }
 
       switch (e.key) {
@@ -76,12 +94,24 @@ export default function Quiz({ onFinish }: QuizProps) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [state.isAnswerRevealed, state.showingSectionIntro, dispatch])
+  }, [state.isAnswerRevealed, state.showingSectionIntro, catchphraseId, isZoom, nextZoomStep, showScoreboard, dispatch])
 
   const handleTogglePoints = (teamId: string) => {
     if (currentCategory && currentQuestion) {
       toggleQuestionAward(teamId, currentQuestion.id, currentCategory.id, currentQuestion.points)
     }
+  }
+
+  const setClueWinner = (teamId: string | null) => {
+    if (!currentQuestion || !currentCategory || !currentClue) return
+    setQuestionWinner(teamId, currentQuestion.id, currentCategory.id, cluePoints(currentQuestion.points, currentClue))
+  }
+
+  const updateClue = (action: CatchphraseAction) => {
+    if (!currentQuestion || !currentClue || currentClue.finished) return
+    dispatch({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: currentQuestion.id, action } })
+    if (action.type === 'MARK_CORRECT') setClueWinner(currentClue.guessingTeamId)
+    if (action.type === 'MARK_WRONG' || action.type === 'FINISH') setClueWinner(null)
   }
 
   const questionAwards = currentQuestion ? getQuestionAwards(currentQuestion.id) : []
@@ -150,19 +180,32 @@ export default function Quiz({ onFinish }: QuizProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-5xl">
+      <main className={`flex-1 flex items-center justify-center ${currentClue ? 'p-4' : 'p-8'}`}>
+        <div className={`w-full ${currentClue ? 'max-w-[110rem]' : 'max-w-5xl'}`}>
           <AnimatePresence mode="wait">
-            <QuestionCard
-              key={currentQuestion.id}
-              question={currentQuestion}
-              isAnswerRevealed={state.isAnswerRevealed}
-              categoryColor={currentCategory.color}
-            />
+            {currentQuestion.type === 'catchphrase' && currentClue ? (
+              <CatchphraseCard
+                key={currentQuestion.id}
+                question={currentQuestion}
+                clue={currentClue}
+                teams={scoreState.teams}
+                startingTeamIndex={currentClueIndex}
+                winnerTeamId={questionAwards[0]?.teamId ?? null}
+                onAction={updateClue}
+                onSetWinner={setClueWinner}
+              />
+            ) : (
+              <QuestionCard
+                key={currentQuestion.id}
+                question={currentQuestion}
+                isAnswerRevealed={state.isAnswerRevealed}
+                categoryColor={currentCategory.color}
+              />
+            )}
           </AnimatePresence>
 
           {/* Inline Team Scoring */}
-          {state.isAnswerRevealed && scoreState.teams.length > 0 && (
+          {!currentClue && state.isAnswerRevealed && scoreState.teams.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -208,8 +251,20 @@ export default function Quiz({ onFinish }: QuizProps) {
         onNext={() => dispatch({ type: 'NEXT_QUESTION' })}
         onPrevious={() => dispatch({ type: 'PREVIOUS_QUESTION' })}
         isAnswerRevealed={state.isAnswerRevealed}
-        canGoPrevious={currentQuestionNumber > 1}
-        canGoNext={true}
+        canGoPrevious={currentQuestionNumber > 1 && (currentClue?.guessingTeamId ?? null) === null}
+        canGoNext={currentClue?.finished ?? true}
+        primaryShortcut={isZoom ? 'Z: Zoom out' : currentClue ? '1-9: Open tile' : undefined}
+        centerControl={
+          currentClue && (
+            <button
+              onClick={() => updateClue({ type: 'FINISH' })}
+              disabled={currentClue.finished || currentClue.guessingTeamId !== null}
+              className="px-6 py-3 rounded-lg font-semibold bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white transition-colors"
+            >
+              {currentClue.finished ? 'Clue finished' : 'Finish unanswered'}
+            </button>
+          )
+        }
       />
 
       {/* Scoreboard Overlay */}

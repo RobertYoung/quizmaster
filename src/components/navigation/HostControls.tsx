@@ -1,3 +1,5 @@
+import { ReactNode } from 'react'
+
 interface HostControlsProps {
   onReveal: () => void
   onHide: () => void
@@ -6,6 +8,8 @@ interface HostControlsProps {
   isAnswerRevealed: boolean
   canGoPrevious: boolean
   canGoNext: boolean
+  centerControl?: ReactNode
+  primaryShortcut?: string
 }
 
 export default function HostControls({
@@ -15,6 +19,9 @@ export default function HostControls({
   onPrevious,
   isAnswerRevealed,
   canGoPrevious,
+  canGoNext,
+  centerControl,
+  primaryShortcut = 'Space: Reveal',
 }: HostControlsProps) {
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-40 bg-slate-800/80 backdrop-blur-sm border-t border-slate-700 p-4">
@@ -31,23 +38,26 @@ export default function HostControls({
 
         {/* Center Controls */}
         <div className="flex items-center gap-4">
-          <button
-            onClick={isAnswerRevealed ? onHide : onReveal}
-            className={`px-8 py-3 rounded-lg font-bold text-lg transition-colors ${
-              isAnswerRevealed
-                ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                : 'bg-emerald-500 hover:bg-emerald-600 text-white'
-            }`}
-          >
-            {isAnswerRevealed ? 'Hide Answer' : 'Reveal Answer'}
-            <span className="ml-2 text-sm opacity-75">(Space)</span>
-          </button>
+          {centerControl ?? (
+            <button
+              onClick={isAnswerRevealed ? onHide : onReveal}
+              className={`px-8 py-3 rounded-lg font-bold text-lg transition-colors ${
+                isAnswerRevealed
+                  ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                  : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+              }`}
+            >
+              {isAnswerRevealed ? 'Hide Answer' : 'Reveal Answer'}
+              <span className="ml-2 text-sm opacity-75">(Space)</span>
+            </button>
+          )}
         </div>
 
         {/* Next Button */}
         <button
           onClick={onNext}
-          className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+          disabled={!canGoNext}
+          className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-semibold transition-colors"
         >
           <span className="hidden sm:inline">Next</span>
           <span>→</span>
@@ -56,7 +66,7 @@ export default function HostControls({
 
       {/* Keyboard Shortcuts Help */}
       <div className="max-w-4xl mx-auto mt-3 flex justify-center gap-6 text-sm text-slate-500">
-        <span>Space: Reveal</span>
+        <span>{primaryShortcut}</span>
         <span>← →: Navigate</span>
         <span>S: Scoreboard</span>
         <span>F: Fullscreen</span>

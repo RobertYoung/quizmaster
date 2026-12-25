@@ -30,4 +30,15 @@ export interface PictureQuestion extends BaseQuestion {
   acceptableAnswers?: string[]
 }
 
-export type Question = TextQuestion | MultipleChoiceQuestion | PictureQuestion
+export interface CatchphraseQuestion extends BaseQuestion {
+  type: 'catchphrase'
+  imageUrl: string
+  acceptableAnswers?: string[]
+  zoom?: {
+    focusX: number
+    focusY: number
+    startScale: number
+  }
+}
+
+export type Question = TextQuestion | MultipleChoiceQuestion | PictureQuestion | CatchphraseQuestion

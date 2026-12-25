@@ -1,6 +1,7 @@
 import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react'
 import { CategoryWithQuestions } from '../types'
 import { getQuestionSetById, getDefaultQuestionSet } from '../data/questions'
+import { CatchphraseAction, CatchphraseClue, catchphraseReducer, newClue } from './catchphrase'
 
 const STORAGE_KEY = 'quizmaster-quiz-state'
 
@@ -12,6 +13,7 @@ interface QuizState {
   showingSectionIntro: boolean
   questionSetId: string
   categories: CategoryWithQuestions[]
+  catchphraseClues: Record<string, CatchphraseClue>
 }
 
 type QuizAction =
@@ -26,6 +28,7 @@ type QuizAction =
   | { type: 'RESTORE_STATE'; payload: Partial<QuizState> }
   | { type: 'DISMISS_SECTION_INTRO' }
   | { type: 'SELECT_QUESTION_SET'; payload: string }
+  | { type: 'UPDATE_CATCHPHRASE'; payload: { questionId: string; action: CatchphraseAction } }
 
 const defaultQuestionSet = getDefaultQuestionSet()
 
@@ -37,6 +40,7 @@ const initialState: QuizState = {
   showingSectionIntro: false,
   questionSetId: defaultQuestionSet.id,
   categories: defaultQuestionSet.categories,
+  catchphraseClues: {},
 }
 
 function getInitialState(): QuizState {
@@ -64,6 +68,7 @@ function getInitialState(): QuizState {
         showingSectionIntro: parsed.showingSectionIntro ?? false,
         questionSetId: questionSet.id,
         categories,
+        catchphraseClues: parsed.catchphraseClues ?? {},
       }
     }
   } catch {
@@ -72,12 +77,20 @@ function getInitialState(): QuizState {
   return initialState
 }
 
+function getCurrentClue(state: QuizState): CatchphraseClue | null {
+  const question = state.categories[state.currentCategoryIndex]?.questions[state.currentQuestionIndex]
+  if (question?.type !== 'catchphrase') return null
+  return state.catchphraseClues[question.id] ?? newClue
+}
+
 function quizReducer(state: QuizState, action: QuizAction): QuizState {
   switch (action.type) {
     case 'START_QUIZ':
       return { ...state, status: 'playing', showingSectionIntro: true }
 
     case 'NEXT_QUESTION': {
+      if (getCurrentClue(state)?.finished === false) return state
+
       const currentCategory = state.categories[state.currentCategoryIndex]
       const isLastQuestionInCategory = state.currentQuestionIndex >= currentCategory.questions.length - 1
       const isLastCategory = state.currentCategoryIndex >= state.categories.length - 1
@@ -119,6 +132,8 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
         // On first category's intro, can't go back further
         return state
       }
+
+      if ((getCurrentClue(state)?.guessingTeamId ?? null) !== null) return state
 
       if (state.currentQuestionIndex > 0) {
         return {
@@ -189,6 +204,12 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
       }
     }
 
+    case 'UPDATE_CATCHPHRASE': {
+      const { questionId, action: clueAction } = action.payload
+      const clue = catchphraseReducer(state.catchphraseClues[questionId] ?? newClue, clueAction)
+      return { ...state, catchphraseClues: { ...state.catchphraseClues, [questionId]: clue } }
+    }
+
     default:
       return state
   }
@@ -201,6 +222,8 @@ interface QuizContextValue {
   currentQuestion: CategoryWithQuestions['questions'][number] | null
   totalQuestions: number
   currentQuestionNumber: number
+  currentClue: CatchphraseClue | null
+  currentClueIndex: number
   selectQuestionSet: (id: string) => void
 }
 
@@ -218,9 +241,10 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       isAnswerRevealed: state.isAnswerRevealed,
       showingSectionIntro: state.showingSectionIntro,
       questionSetId: state.questionSetId,
+      catchphraseClues: state.catchphraseClues,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
-  }, [state.status, state.currentCategoryIndex, state.currentQuestionIndex, state.isAnswerRevealed, state.showingSectionIntro, state.questionSetId])
+  }, [state.status, state.currentCategoryIndex, state.currentQuestionIndex, state.isAnswerRevealed, state.showingSectionIntro, state.questionSetId, state.catchphraseClues])
 
   const currentCategory = state.categories[state.currentCategoryIndex] ?? null
   const currentQuestion = currentCategory?.questions[state.currentQuestionIndex] ?? null
@@ -232,6 +256,11 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     currentQuestionNumber += state.categories[i].questions.length
   }
   currentQuestionNumber += state.currentQuestionIndex + 1
+
+  const currentClueIndex = state.categories
+    .flatMap((category) => category.questions)
+    .slice(0, currentQuestionNumber - 1)
+    .filter((question) => question.type === 'catchphrase').length
 
   const selectQuestionSet = (id: string) => {
     dispatch({ type: 'SELECT_QUESTION_SET', payload: id })
@@ -246,6 +275,8 @@ export function QuizProvider({ children }: { children: ReactNode }) {
         currentQuestion,
         totalQuestions,
         currentQuestionNumber,
+        currentClue: getCurrentClue(state),
+        currentClueIndex,
         selectQuestionSet,
       }}
     >
