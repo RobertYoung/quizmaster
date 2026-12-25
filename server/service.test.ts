@@ -92,6 +92,7 @@ const setEntriesOpen = async (isOpen: boolean) =>
 const release = async (teamId: string) =>
   host('/room/release', { seatId: (await hostState()).seats.find((seat: { teamId: string }) => seat.teamId === teamId)?.id })
 const hostState = async () => (await call(service.hostUrl, '/room/state', { headers: auth })).body.state
+const hostEntries = async () => (await hostState()).entries[QUESTION.questionId]
 const join = async (teamId: string) => {
   const reply = await call(phoneUrl, '/join', { body: { code, teamId } })
   assert.equal(reply.status, 200, reply.text)
@@ -154,7 +155,7 @@ test('requests from other sites, wrong types and oversized or malformed bodies a
   assert.equal((await send('/answer', cookie, { ...answer, answer: 'x'.repeat(5000) })).status, 413)
   assert.equal((await send('/answer', cookie, { ...answer, answer: 'x'.repeat(121) })).status, 400)
   for (const bad of ['   ', 3, null, { a: 1 }]) assert.equal((await send('/answer', cookie, { ...answer, answer: bad })).status, 400)
-  assert.deepEqual((await hostState()).entries.answers, {})
+  assert.deepEqual((await hostEntries()).answers, {})
 })
 
 test('the room code is needed and cannot be guessed quickly', async () => {
@@ -193,12 +194,16 @@ test('answers are kept once, privately, and freeze on lock, reveal and navigatio
   assert.equal((await send('/answer', reds, { roundId, revision: 0, answer: ' Blue   Brie ' })).status, 200)
   assert.equal((await send('/answer', reds, { roundId, revision: 0, answer: 'Stale' })).status, 409)
   assert.equal((await send('/answer', reds, { roundId, revision: 1, answer: 'Edam' })).status, 200)
-  assert.deepEqual((await hostState()).entries.answers, { 'team-0': 'Edam' })
+  assert.deepEqual((await hostEntries()).answers, { 'team-0': 'Edam' })
 
   const seenByBlues = (await call(phoneUrl, '/state', { headers: blues })).text
   for (const secret of ['Edam', 'family-cheese', 'team-0', 'Reds']) assert.ok(!seenByBlues.includes(secret), secret)
 
-  assert.equal((await setEntriesOpen(false)).state.entries.isOpen, false)
+  const moved = await publish({ ...QUESTION, questionId: 'other', options: ['Emus'] })
+  assert.deepEqual(moved.entries[QUESTION.questionId], { isOpen: false, canReopen: true, answers: { 'team-0': 'Edam' }, revisions: { 'team-0': 2 } })
+  await publish(QUESTION)
+
+  assert.equal((await setEntriesOpen(false)).state.entries[QUESTION.questionId].isOpen, false)
   assert.equal((await send('/answer', blues, { roundId, revision: 0, answer: 'Late' })).status, 409)
   await setEntriesOpen(true)
   assert.equal((await send('/answer', blues, { roundId, revision: 0, answer: 'Feta' })).status, 200)
@@ -212,19 +217,19 @@ test('answers are kept once, privately, and freeze on lock, reveal and navigatio
 
   await setEntriesOpen(true)
   const revealed = await publish({ ...QUESTION, isRevealed: true })
-  assert.deepEqual(revealed.entries.answers, { 'team-0': 'Edam', 'team-1': 'Feta' })
-  assert.equal(revealed.entries.canReopen, false)
+  assert.deepEqual(revealed.entries[QUESTION.questionId].answers, { 'team-0': 'Edam', 'team-1': 'Feta' })
+  assert.equal(revealed.entries[QUESTION.questionId].canReopen, false)
   await publish(QUESTION)
   const reopened = await setEntriesOpen(true)
   assert.equal(reopened.isAccepted, false)
-  assert.equal(reopened.state.entries.isOpen, false)
+  assert.equal(reopened.state.entries[QUESTION.questionId].isOpen, false)
   assert.equal((await send('/answer', blues, { roundId, revision: 1, answer: 'Late' })).status, 409)
 
-  const fresh = { questionId: QUESTION.questionId, isOpen: true, canReopen: true, answers: {}, revisions: {} }
+  const fresh = { isOpen: true, canReopen: true, answers: {}, revisions: {} }
   await publish({ type: 'lobby' })
-  assert.deepEqual((await publish(QUESTION)).entries, fresh)
+  assert.deepEqual((await publish(QUESTION)).entries[QUESTION.questionId], fresh)
   await publish({ ...QUESTION, isRevealed: true })
-  assert.deepEqual((await publish(QUESTION, null, TEAMS, 'game-2')).entries, fresh)
+  assert.deepEqual((await publish(QUESTION, null, TEAMS, 'game-2')).entries[QUESTION.questionId], fresh)
 })
 
 test('answers sent after the host carried on alone do not count', async () => {
@@ -233,12 +238,12 @@ test('answers sent after the host carried on alone do not count', async () => {
   await publish(QUESTION)
   const { roundId } = (await phoneState(reds)).screen
   await send('/answer', reds, { roundId, revision: 0, answer: 'Emus' })
-  const keptRevisions = (await hostState()).entries.revisions
+  const keptRevisions = (await hostEntries()).revisions
   await send('/answer', reds, { roundId, revision: 1, answer: 'Penguins' })
   await send('/answer', blues, { roundId, revision: 0, answer: 'Penguins' })
 
   const { entries } = await publish({ ...QUESTION, isRevealed: true, keptRevisions })
-  assert.deepEqual(entries.answers, { 'team-0': 'Emus' })
+  assert.deepEqual(entries[QUESTION.questionId].answers, { 'team-0': 'Emus' })
   assert.equal((await phoneState(reds)).screen.answer, 'Emus')
   assert.equal((await phoneState(blues)).screen.answer, null)
 })
@@ -251,7 +256,7 @@ test('older host messages arriving late change nothing', async () => {
   assert.equal(reply.body.isAccepted, false)
   assert.equal((await host('/room/update', { ...describe({ type: 'lobby' }), sequence: late })).body.isAccepted, false)
   assert.equal((await host('/room/update', describe({ type: 'lobby' }))).body.isAccepted, false)
-  assert.equal((await hostState()).entries.isOpen, false)
+  assert.equal((await hostEntries()).isOpen, false)
 })
 
 test('taking over needs the same game and leaves the room alone without it', async () => {
@@ -271,12 +276,12 @@ test('taking over needs the same game and leaves the room alone without it', asy
   assert.equal((await takeOver({})).status, 400)
   const state = await hostState()
   assert.equal(state.seats.length, 1)
-  assert.deepEqual(state.entries.answers, { 'team-0': 'Edam' })
+  assert.deepEqual(state.entries[QUESTION.questionId].answers, { 'team-0': 'Edam' })
 
   const { key } = (await takeOver(describe(QUESTION))).body
   assert.equal((await call(service.hostUrl, '/room/state', { headers: auth })).status, 401)
   auth = { Authorization: `Bearer ${key}` }
-  assert.deepEqual((await hostState()).entries.answers, { 'team-0': 'Edam' })
+  assert.deepEqual((await hostEntries()).answers, { 'team-0': 'Edam' })
 })
 
 test('multiple choice takes only a listed option', async () => {
@@ -285,7 +290,7 @@ test('multiple choice takes only a listed option', async () => {
   const { roundId } = (await phoneState(reds)).screen
   for (const answer of [2, -1, 0.5, '1']) assert.equal((await send('/answer', reds, { roundId, revision: 0, answer })).status, 400)
   assert.equal((await send('/answer', reds, { roundId, revision: 0, answer: 1 })).status, 200)
-  assert.deepEqual((await hostState()).entries.answers, { 'team-0': 'B. Penguins' })
+  assert.deepEqual((await hostEntries()).answers, { 'team-0': 'B. Penguins' })
 })
 
 test('the first STOP wins, holds until the host has it, and old ones are refused', async () => {
@@ -305,9 +310,11 @@ test('the first STOP wins, holds until the host has it, and old ones are refused
   assert.deepEqual(buzz.openedTiles, [1])
 
   const conflicts = [CLUE, { ...CLUE, openedTiles: [1, 2] }, { ...CLUE, guessingTeamId: TEAMS[(winner + 1) % 3].id }, { ...CLUE, isFinished: true }, QUESTION]
+  const { acceptedSequence } = await hostState()
   for (const stage of conflicts) {
     const refused = await update(stage)
     assert.equal(refused.isAccepted, false)
+    assert.equal(refused.state.acceptedSequence, acceptedSequence)
     assert.equal(refused.state.buzz.id, buzz.id)
   }
   const loser = (winner + 1) % 3

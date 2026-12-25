@@ -1,6 +1,6 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { MAX_ANSWER_LENGTH } from '../src/room/protocol.ts'
-import type { Buzz, HostRoom, HostUpdate, PhoneScreen, PhoneStage, PhoneState, RoomTeam } from '../src/room/protocol.ts'
+import type { Buzz, HostRoom, HostUpdate, PhoneScreen, PhoneStage, PhoneState, RoomEntries, RoomTeam } from '../src/room/protocol.ts'
 
 const PRESENCE_MS = 6000
 const MAX_REVISIONS = 100
@@ -32,6 +32,7 @@ interface Round {
   id: string
   isOpen: boolean
   isRevealed: boolean
+  options: string[] | null
   answers: Map<string, (string | number)[]>
 }
 
@@ -45,6 +46,7 @@ export class Room {
   private stage: PhoneStage = { type: 'lobby' }
   private gameId = ''
   private sequence = 0
+  private acceptedSequence = 0
   private readonly seats = new Map<string, Seat>()
   private readonly rounds = new Map<string, Round>()
   private readonly failedCodes = new Map<string, { count: number; resetAt: number }>()
@@ -83,8 +85,9 @@ export class Room {
     if (stage.type === 'lobby' || gameId !== this.gameId) this.rounds.clear()
     this.gameId = gameId
     if (this.questionId !== null && !this.rounds.has(this.questionId)) {
-      this.rounds.set(this.questionId, { id: randomUUID(), isOpen: true, isRevealed: false, answers: new Map() })
+      this.rounds.set(this.questionId, { id: randomUUID(), isOpen: true, isRevealed: false, options: null, answers: new Map() })
     }
+    if (stage.type === 'answer') this.currentRound().options = stage.options
     if (stage.type === 'answer' && stage.isRevealed) {
       const round = this.currentRound()
       round.isOpen = false
@@ -92,6 +95,7 @@ export class Room {
     }
     if (stage.type === 'answer' && stage.keptRevisions) this.keepAnswers(stage.keptRevisions)
 
+    this.acceptedSequence = sequence
     this.buzz = null
     if (hasMoved || (wasLocked && this.lockedBy === null)) this.turn++
     return true
@@ -119,25 +123,13 @@ export class Room {
   }
 
   hostView(): Omit<HostRoom, 'url' | 'isAddressLost'> {
-    const { stage } = this
-    let entries: HostRoom['entries'] = null
-    if (stage.type === 'answer') {
-      const round = this.currentRound()
-      const describe = (value: string | number) =>
-        typeof value === 'number' ? `${String.fromCharCode(65 + value)}. ${stage.options?.[value] ?? ''}` : value
-      entries = {
-        questionId: stage.questionId,
-        isOpen: round.isOpen,
-        canReopen: !round.isRevealed,
-        answers: Object.fromEntries([...round.answers].map(([teamId, values]) => [teamId, describe(values.at(-1)!)])),
-        revisions: Object.fromEntries([...round.answers].map(([teamId, values]) => [teamId, values.length])),
-      }
-    }
     return {
       code: this.code,
+      gameId: this.gameId,
       sequence: this.sequence,
+      acceptedSequence: this.acceptedSequence,
       seats: [...this.seats.values()].map(({ id, teamId, presence }) => ({ id, teamId, isConnected: isPresent(presence) })),
-      entries,
+      entries: Object.fromEntries([...this.rounds].map(([questionId, round]) => [questionId, describeEntries(round)])),
       buzz: this.buzz,
     }
   }
@@ -294,6 +286,17 @@ export class Room {
       resetAt: count > 0 ? failures!.resetAt : now + FAILED_CODE_WINDOW_MS,
     })
     throw new Rejected(403, 'That code is not right. Check the big screen')
+  }
+}
+
+function describeEntries({ isOpen, isRevealed, options, answers }: Round): RoomEntries {
+  const describe = (value: string | number) =>
+    typeof value === 'number' ? `${String.fromCharCode(65 + value)}. ${options?.[value] ?? ''}` : value
+  return {
+    isOpen,
+    canReopen: !isRevealed,
+    answers: Object.fromEntries([...answers].map(([teamId, values]) => [teamId, describe(values.at(-1)!)])),
+    revisions: Object.fromEntries([...answers].map(([teamId, values]) => [teamId, values.length])),
   }
 }
 

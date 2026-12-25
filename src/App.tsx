@@ -2,9 +2,9 @@ import { CSSProperties, useState, useEffect, useLayoutEffect, useRef } from 'rea
 import { QuizProvider, useQuiz } from './context/QuizContext'
 import { ScoreProvider, useScore } from './context/ScoreContext'
 import { AudienceView } from './context/audienceView'
-import { CatchphraseAction } from './context/catchphrase'
+import { CatchphraseAction, cluePoints } from './context/catchphrase'
 import { Game, getGameView, Page, readSavedGame, readSavedPage, savePage } from './context/gameView'
-import { describePosition, getPlace, PerformAction, quizReducer } from './context/quizState'
+import { describePosition, getPlace, PlacedAction, QuizAction, quizReducer, QuizState } from './context/quizState'
 import { usePresenter } from './context/usePresenter'
 import { getQuestionSetById } from './data/questions'
 import { phoneStage } from './room/phoneStage'
@@ -15,6 +15,7 @@ import Setup from './pages/Setup'
 import Quiz from './pages/Quiz'
 import PreResults from './pages/PreResults'
 import Results from './pages/Results'
+import { releaseFocusAfterClick } from './components/releaseFocusAfterClick'
 import SettingsMenu from './components/settings/SettingsMenu'
 import PresenterBar from './components/presenter/PresenterBar'
 import PrivateNotes from './components/presenter/PrivateNotes'
@@ -27,7 +28,7 @@ function GameScreen() {
   const [showScoreboard, setShowScoreboard] = useState(false)
   const [isJoinShown, setIsJoinShown] = useState(false)
   const { state, dispatch } = useQuiz()
-  const { state: scoreState, dispatch: scoreDispatch, getLeaderboard } = useScore()
+  const { state: scoreState, dispatch: scoreDispatch, getLeaderboard, setQuestionWinner } = useScore()
   const { teams } = scoreState
   const game: Game = { page: currentPage, quiz: state, scores: scoreState }
   const gameView = getGameView(game)
@@ -53,31 +54,42 @@ function GameScreen() {
     ]
     for (const action of actions) dispatch({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: buzz.questionId, action } })
   }
-  const phones = usePhoneRoom(
-    { gameId: state.gameId, teams, stage: phoneStage(gameView, isCovered) },
-    stopClue,
-    () => {
+  const planMove = ({ action, place }: PlacedAction) => {
+    const { game, isCovered } = latest.current
+    const next = quizReducer(game.quiz, action)
+    if (isCovered || next === game.quiz || getPlace(game.quiz) !== place) return null
+    return {
+      stage: phoneStage(getGameView({ ...game, quiz: next }), false),
+      apply: () => {
+        if (getPlace(latest.current.game.quiz) !== place) return
+        dispatch(action)
+        if (action.type === 'UPDATE_CATCHPHRASE') awardClue(action.payload.action, game.quiz)
+      },
+    }
+  }
+
+  const awardClue = (action: CatchphraseAction, before: QuizState) => {
+    const { currentCategory, currentQuestion, currentClue } = describePosition(before)
+    if (!currentCategory || !currentQuestion || !currentClue) return
+    const setWinner = (teamId: string | null) =>
+      setQuestionWinner(teamId, currentQuestion.id, currentCategory.id, cluePoints(currentQuestion.points, currentClue))
+    if (action.type === 'MARK_CORRECT') setWinner(currentClue.guessingTeamId)
+    if (action.type === 'MARK_WRONG' || action.type === 'FINISH') setWinner(null)
+  }
+
+  const phones = usePhoneRoom({
+    game: { gameId: state.gameId, teams, stage: phoneStage(gameView, isCovered) },
+    planMove,
+    onBuzz: stopClue,
+    readSavedGame: () => {
       const saved = readSavedGame()
       return { gameId: saved.quiz.gameId, teams: saved.scores.teams, stage: phoneStage(getGameView(saved), false) }
-    }
-  )
+    },
+  })
   const { room } = phones
 
-  const perform: PerformAction = (action, afterwards) => {
-    if (isCovered) return
-    const seen = getPlace(state)
-    phones.move(() => {
-      const { game, isCovered } = latest.current
-      const next = quizReducer(game.quiz, action)
-      if (isCovered || next === game.quiz || getPlace(game.quiz) !== seen) return null
-      return {
-        stage: phoneStage(getGameView({ ...game, quiz: next }), false),
-        apply: () => {
-          dispatch(action)
-          afterwards?.(game.quiz)
-        },
-      }
-    })
+  const perform = (action: QuizAction) => {
+    if (!isCovered) phones.move({ action, place: getPlace(state) })
   }
 
   const getAudienceView = (): AudienceView => {
@@ -156,6 +168,7 @@ function GameScreen() {
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800"
+      onClick={releaseFocusAfterClick}
       style={
         {
           '--room-bar-height': isRoomBarShown ? '3rem' : '0rem',

@@ -246,7 +246,10 @@ export function describePosition(state: QuizState) {
   }
 }
 
-export type PerformAction = (action: QuizAction, afterwards?: (before: QuizState) => void) => void
+export interface PlacedAction {
+  action: QuizAction
+  place: string
+}
 
 export function getPlace({ gameId, status, currentCategoryIndex, currentQuestionIndex, showingSectionIntro }: QuizState): string {
   return [gameId, status, currentCategoryIndex, currentQuestionIndex, showingSectionIntro].join('/')

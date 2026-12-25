@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { PhoneRoom } from '../../room/usePhoneRoom'
 import { keepShortcutKeysLocal } from '../presenter/keepShortcutKeysLocal'
-import { releaseFocusAfterClick } from './releaseFocusAfterClick'
 
 interface RoomBarProps {
   phones: PhoneRoom
@@ -18,7 +17,7 @@ export default function RoomBar({ phones, teamCount, onShowJoin }: RoomBarProps)
 
   const describeRoom = () => {
     if (!room) return ''
-    if (isUnconfirmed) return 'The phones did not confirm that, so nothing has changed. Try again, or carry on without them.'
+    if (isUnconfirmed) return 'The phones have not confirmed that, so nothing has changed yet. Still trying…'
     if (isWaiting) return 'Waiting for the phones to confirm…'
     if (!isConnected) return 'Carry on without phones. They rejoin if the service comes back.'
     if (room.isAddressLost) return 'This computer has left that network. Close the room and open a new one.'
@@ -29,7 +28,6 @@ export default function RoomBar({ phones, teamCount, onShowJoin }: RoomBarProps)
   return (
     <div
       onKeyDown={keepShortcutKeysLocal}
-      onClick={releaseFocusAfterClick}
       className="min-h-12 pl-4 pr-20 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-indigo-950 border-b border-indigo-700 text-white"
     >
       {room && (

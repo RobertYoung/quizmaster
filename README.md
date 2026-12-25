@@ -95,7 +95,7 @@ The host decides everything. Phones lock when you click "Lock entries", reveal t
 
 The first STOP to reach this computer wins and freezes the clue. The team still answers out loud, and you can always stop the clue yourself. A STOP that arrives before your next tile, zoom or manual stop always counts first. Teams can change an answer until entries lock.
 
-A phone keeps its team after a refresh or a dropped connection. If a phone is lost, or the wrong one joined, click "Free" beside the team on the join screen. If the phones do not confirm something, nothing changes and the purple bar offers "Carry on without phones", which uses the answers received so far. If the service stops, carry on the same way. You can open a new room from the settings menu, and teams join again with the new code. To move the host to another window, choose "Control it from here" there. It only works in a browser that has the same game saved, so an old or blank window cannot disturb the room.
+A phone keeps its team after a refresh or a dropped connection. If a phone is lost, or the wrong one joined, click "Free" beside the team on the join screen. If the phones do not confirm something, nothing changes yet. Quizmaster keeps trying, and the purple bar offers "Carry on without phones", which uses the answers received so far. If the service stops, carry on the same way. You can open a new room from the settings menu, and teams join again with the new code. To move the host to another window, choose "Control it from here" there. It only works in a browser that has the same game saved, so an old or blank window cannot disturb the room.
 
 If a phone cannot open the page:
 

@@ -41,7 +41,7 @@ Two React Context providers wrap the app:
 - `src/room/phoneStage.ts` decides what phones may know. Add new public fields there and in `server/hostUpdate.ts`. The service must never be sent answers or picture addresses
 - `server/room.ts` owns seats, entries and STOP order. The host window still owns all game state: `src/room/usePhoneRoom.ts` publishes the current stage and turns a buzz into the usual `STOP` action
 - While a room is live, every quiz action goes through `perform` in `App.tsx` and `move` in `usePhoneRoom.ts`. The service must accept the new stage before the reducer runs, so entries freeze before a reveal shows and an earlier STOP refuses a later tile. Never dispatch quiz actions directly from the quiz page
-- `/room/update` and `/room/entries` carry an increasing `sequence`, and every reply carries a `serial`. Ignore anything older than what you already have
+- `/room/update` and `/room/entries` carry an increasing `sequence`, and every reply carries a `serial`. Ignore anything older than what you already have. A lost reply does not mean a refused move: `acceptedSequence` says whether the service took it, and the host settles that before it handles the next STOP
 - `src/room/protocol.ts` holds the types shared by both sides
 
 ### Question Types

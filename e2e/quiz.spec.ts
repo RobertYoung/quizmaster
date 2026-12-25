@@ -201,6 +201,65 @@ test.describe("Quizmaster App", () => {
     }
   });
 
+  test("scoring behind the scoreboard waits until it is hidden", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const scores = { reds: { teamId: "reds", categoryScores: {}, totalScore: 0 } };
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem("quizmaster-score-state", JSON.stringify({ teams: [{ id: "reds", name: "Reds", color: "#ef4444" }], scores, questionAwards: {} }));
+      localStorage.setItem("quizmaster-quiz-state", JSON.stringify({ status: "playing", questionSetId: "example-quiz" }));
+    });
+    await page.reload();
+    const score = () => page.evaluate(() => JSON.parse(localStorage.getItem("quizmaster-score-state")!).scores.reds.totalScore);
+    const award = page.getByRole("button", { name: "Reds" });
+    await page.getByRole("button", { name: /Reveal Answer/ }).click();
+    await award.click();
+    expect(await score()).toBe(10);
+    await award.focus();
+    await page.keyboard.press("s");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    await expect(award).toBeDisabled();
+    for (const key of ["Enter", "Space"]) await page.keyboard.press(key);
+    await page.keyboard.press("s");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toHaveCount(0);
+    expect(await score()).toBe(10);
+    await award.focus();
+    await page.keyboard.press("Enter");
+    expect(await score()).toBe(0);
+  });
+
+  test("Enter and Space press a focused button, and a clicked button does not keep them", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem(
+        "quizmaster-quiz-state",
+        JSON.stringify({ status: "playing", questionSetId: "example-quiz", currentCategoryIndex: 1, showingSectionIntro: true })
+      );
+    });
+    await page.reload();
+    for (const key of ["Enter", "Space"]) {
+      await page.getByRole("button", { name: /Previous/ }).focus();
+      await page.keyboard.press(key);
+      await expect(page.getByText("Question 3 of 5")).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByText("Coming Up")).toBeVisible();
+    }
+    await page.getByRole("button", { name: /Leaderboard/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    await page.keyboard.press("s");
+    await page.getByRole("button", { name: "Start Section" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Question 4 of 5")).toBeVisible();
+
+    await page.getByRole("button", { name: /Next/ }).click();
+    await expect(page.getByText("Question 5 of 5")).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Question 5 of 5")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Hide Answer/ })).toBeVisible();
+  });
+
   test("open menus and the scoreboard keep shortcuts away from the quiz", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => {

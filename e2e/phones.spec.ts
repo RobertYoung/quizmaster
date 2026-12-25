@@ -107,23 +107,25 @@ async function readQr(page: Page): Promise<string | undefined> {
 }
 
 async function gate(target: Page, url: string, side: "request" | "reply") {
-  let open = () => {};
-  let isOpen = Promise.resolve();
+  let settle = (_isLost: boolean) => {};
+  let isLost = Promise.resolve(false);
   await target.route(url, async (route) => {
     if (side === "request") {
-      await isOpen;
-      await route.continue().catch(() => {});
+      await ((await isLost) ? route.abort() : route.continue()).catch(() => {});
       return;
     }
     const response = await route.fetch().catch(() => null);
-    await isOpen;
-    await (response ? route.fulfill({ response }) : route.abort()).catch(() => {});
+    await (response && !(await isLost) ? route.fulfill({ response }) : route.abort()).catch(() => {});
   });
   return {
     shut: () => {
-      isOpen = new Promise((resolve) => (open = resolve));
+      isLost = new Promise((resolve) => (settle = resolve));
     },
-    open: () => open(),
+    open: () => settle(false),
+    lose: () => {
+      settle(true);
+      isLost = Promise.resolve(false);
+    },
   };
 }
 
@@ -421,12 +423,10 @@ test.describe("Team phones", () => {
 
     await page.route("**/room/update", (route) => route.abort());
     await page.keyboard.press("Space");
-    await expect(roomStatus(page)).toContainText("did not confirm");
+    await expect(roomStatus(page)).toContainText("have not confirmed");
     await expect(button(page, "Reveal Answer")).toBeVisible();
     await expect(answers(page)).not.toContainText("Entries locked");
     await page.route("**/room/state*", (route) => route.abort());
-    await page.unroute("**/room/update");
-    await page.route("**/room/update", (route) => route.abort());
     await expect(roomStatus(page)).toContainText("Phone service lost");
     await expect(answers(page)).toContainText("Phones offline");
     await button(reds, "B. Penguins").click();
@@ -474,6 +474,123 @@ test.describe("Team phones", () => {
       expect(await readScores(page)).toEqual({ Reds: 10, Blues: 0 });
     });
   }
+
+  for (const route of ["a poll", "a retry", "a reload"]) {
+    test(`a wrong mark whose reply is lost still counts before the next STOP, learned from ${route}`, async ({ page, service, openPhone }) => {
+      await seedQuiz(page, service, { set: Y2026, category: FINALE });
+      const polls = await gate(page, "**/room/state*", "reply");
+      const updates = await gate(page, "**/room/update", "reply");
+      const link = await openRoom(page);
+      const reds = await openPhone(link);
+      const blues = await openPhone(link);
+      await joinTeam(reds, "Reds");
+      await joinTeam(blues, "Blues");
+      await button(page, "Tile 1").click();
+      const stopShared = page.waitForResponse((reply) => reply.request().postData()?.includes('"guessingTeamId":"team-0"') ?? false);
+      await buzzer(reds).click();
+      await expect(turn(page)).toHaveText("Reds");
+      await stopShared;
+      await expect(buzzer(blues)).toHaveText("Reds stopped it");
+
+      polls.shut();
+      updates.shut();
+      await button(page, "✗ Wrong").click();
+      await buzzer(blues).click();
+      await expect(buzzer(blues)).toContainText("You stopped it!");
+      await expect(turn(page)).toHaveText("Reds");
+      if (route === "a poll") {
+        polls.open();
+        await expect(turn(page)).toHaveText("Blues");
+        updates.lose();
+      } else if (route === "a retry") {
+        updates.lose();
+        polls.lose();
+      } else {
+        const reloaded = page.reload();
+        updates.lose();
+        polls.lose();
+        await reloaded;
+      }
+
+      await expect(turn(page)).toHaveText("Blues");
+      await expect(roomStatus(page)).toContainText("2 of 2 teams joined");
+      await expect(buzzer(blues)).toContainText("You stopped it!");
+      await expect(buzzer(reds)).toHaveText("Blues stopped it");
+      await button(page, "✓ Right").click();
+      await expect(page.getByTestId("catchphrase-result")).toHaveText("Blues: +10 points");
+      expect(await readScores(page)).toEqual({ Reds: 0, Blues: 10 });
+    });
+  }
+
+  for (const route of ["a poll", "a retry", "a reload"]) {
+    test(`moving on whose reply is lost leaves both questions right, learned from ${route}`, async ({ page, service, openPhone }) => {
+      await seedQuiz(page, service);
+      const polls = await gate(page, "**/room/state*", "reply");
+      const updates = await gate(page, "**/room/update", "reply");
+      const reds = await openPhone(await openRoom(page));
+      await joinTeam(reds, "Reds");
+      await sendAnswer(reds, "Paris");
+      await expect(row(page, "Reds")).toContainText("Answer in");
+
+      if (route !== "a poll") polls.shut();
+      updates.shut();
+      await page.keyboard.press("ArrowRight");
+      await expect(reds.getByRole("heading", { name: "Which planet" })).toBeVisible();
+      if (route === "a poll") {
+        await expect(page.getByText("Question 2 of 5")).toBeVisible();
+        updates.lose();
+      } else {
+        await expect(page.getByText("Question 1 of 5")).toBeVisible();
+        const reloaded = route === "a reload" ? page.reload() : null;
+        updates.lose();
+        polls.lose();
+        await reloaded;
+      }
+
+      await expect(page.getByText("Question 2 of 5")).toBeVisible();
+      await expect(roomStatus(page)).toContainText("1 of 2 teams joined");
+      await expect(answers(page)).toContainText("Entries open");
+      await button(reds, "B. Mars").click();
+      await expect(reds.getByText("Answer sent.")).toBeVisible();
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.getByText("Question 1 of 5")).toBeVisible();
+      await page.keyboard.press("Space");
+      await expect(row(page, "Reds")).toContainText("Paris");
+      await expect(reds.getByText("Your answer: Paris")).toBeVisible();
+    });
+  }
+
+  test("carrying on alone keeps every answer the phones had confirmed", async ({ page, service, openPhone }) => {
+    await seedQuiz(page, service);
+    const reds = await openPhone(await openRoom(page));
+    await joinTeam(reds, "Reds");
+    await sendAnswer(reds, "Paris");
+    await expect(row(page, "Reds")).toContainText("Answer in");
+    await page.keyboard.press("ArrowRight");
+    await button(reds, "B. Mars").click();
+    await expect(row(page, "Reds")).toContainText("Answer in");
+
+    await page.route("**/room/*", (route) => route.abort());
+    await page.keyboard.press("ArrowRight");
+    await button(page, "Carry on without phones").click();
+    await expect(page.getByText("Question 3 of 5")).toBeVisible();
+    for (const [number, answer] of [[2, "B. Mars"], [1, "Paris"]]) {
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.getByText(`Question ${number} of 5`)).toBeVisible();
+      await page.keyboard.press("Space");
+      await expect(row(page, "Reds")).toContainText(`${answer}`);
+    }
+
+    await page.unrouteAll();
+    await expect(roomStatus(page)).toContainText("Phone room live");
+    await expect(row(page, "Reds")).toContainText("Paris");
+    await expect(reds.getByText("Your answer: Paris")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(reds.getByText("Answers are locked. Yours is in.")).toBeVisible();
+    await expect(button(reds, "B. Mars")).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Space");
+    await expect(row(page, "Reds")).toContainText("B. Mars");
+  });
 
   test("late STOP replies never undo a newer turn on a phone", async ({ page, service, openPhone }) => {
     await seedQuiz(page, service, { set: Y2026, category: FINALE });

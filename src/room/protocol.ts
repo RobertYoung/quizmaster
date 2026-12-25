@@ -44,7 +44,6 @@ export interface HostUpdate {
 }
 
 export interface RoomEntries {
-  questionId: string
   isOpen: boolean
   canReopen: boolean
   answers: Record<string, string>
@@ -62,9 +61,11 @@ export interface HostRoom {
   url: string
   code: string
   isAddressLost: boolean
+  gameId: string
   sequence: number
+  acceptedSequence: number
   seats: { id: string; teamId: string; isConnected: boolean }[]
-  entries: RoomEntries | null
+  entries: Record<string, RoomEntries>
   buzz: Buzz | null
 }
 

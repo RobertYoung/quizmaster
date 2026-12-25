@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuiz } from '../context/QuizContext'
-import { describePosition, PerformAction } from '../context/quizState'
+import { QuizAction } from '../context/quizState'
 import { useScore } from '../context/ScoreContext'
 import QuestionCard from '../components/quiz/QuestionCard'
 import CatchphraseCard from '../components/quiz/CatchphraseCard'
@@ -20,7 +20,7 @@ interface QuizProps {
   isPresenting: boolean
   onPresent: () => void
   phones: PhoneRoom
-  perform: PerformAction
+  perform: (action: QuizAction) => void
   areNotesVisible: boolean
 }
 
@@ -48,6 +48,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
+      if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof Element && e.target.closest('button, a, summary')) return
 
       if (showScoreboard && e.key !== 's' && e.key !== 'f') {
         if (e.key === ' ') e.preventDefault()
@@ -124,10 +125,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
   const updateClue = (action: CatchphraseAction) => {
     if (!currentQuestion || !currentClue || currentClue.finished) return
-    perform({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: currentQuestion.id, action } }, (before) => {
-      if (action.type === 'MARK_CORRECT') setClueWinner(describePosition(before).currentClue?.guessingTeamId ?? null)
-      if (action.type === 'MARK_WRONG' || action.type === 'FINISH') setClueWinner(null)
-    })
+    perform({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: currentQuestion.id, action } })
   }
 
   const questionAwards = currentQuestion ? getQuestionAwards(currentQuestion.id) : []
@@ -211,8 +209,8 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
       {/* Main Content */}
       <main className={`flex-1 flex items-center justify-center ${currentClue ? 'p-4' : 'p-8'}`}>
-        <div className={`w-full ${currentClue ? 'max-w-[110rem]' : 'max-w-5xl'}`}>
-          <fieldset disabled={showScoreboard} className="min-w-0" style={{ zoom: isPresenting ? (currentClue ? 0.75 : 0.6) : undefined }}>
+        <fieldset disabled={showScoreboard} className={`min-w-0 w-full ${currentClue ? 'max-w-[110rem]' : 'max-w-5xl'}`}>
+          <div style={{ zoom: isPresenting ? (currentClue ? 0.75 : 0.6) : undefined }}>
             <AnimatePresence mode="wait">
               {shownQuestion.type === 'catchphrase' && currentClue ? (
                 <CatchphraseCard
@@ -235,7 +233,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
                 />
               )}
             </AnimatePresence>
-          </fieldset>
+          </div>
 
           {phones.room && !currentClue && (
             <PhoneAnswers
@@ -289,7 +287,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
               })}
             </motion.div>
           )}
-        </div>
+        </fieldset>
       </main>
 
       {/* Host Controls */}

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { PhoneRoom } from '../../room/usePhoneRoom'
 import { Team } from '../../types'
 import { keepShortcutKeysLocal } from '../presenter/keepShortcutKeysLocal'
-import { releaseFocusAfterClick } from './releaseFocusAfterClick'
 
 interface PhoneAnswersProps {
   phones: PhoneRoom
@@ -46,7 +45,6 @@ export default function PhoneAnswers({
     <section
       aria-label="Phone answers"
       onKeyDown={keepShortcutKeysLocal}
-      onClick={releaseFocusAfterClick}
       className="mt-6 rounded-xl bg-slate-800 p-4 text-white"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
