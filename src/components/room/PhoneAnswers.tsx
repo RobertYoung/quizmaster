@@ -28,11 +28,12 @@ export default function PhoneAnswers({
   onToggleAward,
 }: PhoneAnswersProps) {
   const [wrongTeamIds, setWrongTeamIds] = useState<string[]>([])
-  const { room, isConnected } = phones
-  const entries = room?.entries?.questionId === questionId ? room.entries : null
+  const { room, entries, isConnected } = phones
   const answers = entries?.answers ?? {}
-  const isOpen = isConnected && !isAnswerRevealed && (entries?.isOpen ?? true)
-  const canMark = canSeeAnswers && !isOpen
+  const isLocked = entries !== null && !entries.isOpen
+  const canMark = canSeeAnswers && isLocked
+  const lockedStatus = isConnected ? 'Entries locked' : 'Using the answers received so far'
+  const status = isLocked ? lockedStatus : isConnected ? 'Entries open' : 'Phones offline'
   const joinedTeamIds = new Set(room?.seats.map((seat) => seat.teamId))
   const received = teams.filter((team) => team.id in answers).length
 
@@ -52,13 +53,13 @@ export default function PhoneAnswers({
         <h3 className="text-lg font-bold">
           {received} of {joinedTeamIds.size} {joinedTeamIds.size === 1 ? 'phone has' : 'phones have'} answered
         </h3>
-        <span className="text-slate-300">{isOpen ? 'Entries open' : 'Entries locked'}</span>
-        {entries && isConnected && !isAnswerRevealed && (isOpen || awardedTeamIds.size === 0) && (
+        <span className="text-slate-300">{status}</span>
+        {isConnected && entries && !isAnswerRevealed && (!isLocked || (entries.canReopen && awardedTeamIds.size === 0)) && (
           <button
-            onClick={() => phones.setEntriesOpen(questionId, !isOpen)}
+            onClick={() => phones.setEntriesOpen(questionId, isLocked)}
             className="ml-auto px-4 py-2 rounded-lg font-semibold bg-indigo-700 hover:bg-indigo-600 transition-colors"
           >
-            {isOpen ? 'Lock entries' : 'Reopen entries'}
+            {isLocked ? 'Reopen entries' : 'Lock entries'}
           </button>
         )}
       </div>
@@ -78,9 +79,9 @@ export default function PhoneAnswers({
                     : 'Answer in'
                   : !joinedTeamIds.has(team.id)
                     ? 'No phone'
-                    : isOpen
-                      ? 'Thinking'
-                      : 'No answer'}
+                    : isLocked
+                      ? 'No answer'
+                      : 'Thinking'}
               </span>
               {canMark && (
                 <span className="flex gap-2">

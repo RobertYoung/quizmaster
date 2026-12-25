@@ -17,11 +17,13 @@ export interface AnswerStage extends QuestionStage {
   options: string[] | null
   isPicture: boolean
   isRevealed: boolean
+  keptRevisions: Record<string, number> | null
 }
 
 export interface BuzzerStage extends QuestionStage {
   type: 'buzzer'
   canBuzz: boolean
+  openedTiles: number[]
   guessingTeamId: string | null
   wrongTeamIds: string[]
   isFinished: boolean
@@ -35,6 +37,7 @@ export type PhoneStage =
   | BuzzerStage
 
 export interface HostUpdate {
+  gameId: string
   teams: RoomTeam[]
   stage: PhoneStage
   handledBuzzId: string | null
@@ -43,22 +46,36 @@ export interface HostUpdate {
 export interface RoomEntries {
   questionId: string
   isOpen: boolean
+  canReopen: boolean
   answers: Record<string, string>
+  revisions: Record<string, number>
 }
 
 export interface Buzz {
   id: string
   questionId: string
   teamId: string
+  openedTiles: number[]
 }
 
 export interface HostRoom {
   url: string
   code: string
   isAddressLost: boolean
-  seats: { teamId: string; isConnected: boolean }[]
+  sequence: number
+  seats: { id: string; teamId: string; isConnected: boolean }[]
   entries: RoomEntries | null
   buzz: Buzz | null
+}
+
+export interface Snapshot<State> {
+  serial: number
+  tag: string
+  state: State
+}
+
+export interface HostReply extends Snapshot<HostRoom> {
+  isAccepted: boolean
 }
 
 export interface HostStatus {
@@ -96,6 +113,7 @@ export type PhoneScreen =
     }
 
 export interface PhoneState {
+  seatId: string
   team: { name: string; color: string }
   isPaused: boolean
   screen: PhoneScreen

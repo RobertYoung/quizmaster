@@ -3,6 +3,7 @@ import { MAX_ANSWER_LENGTH } from '../src/room/protocol.ts'
 import type { Buzz, HostRoom, HostUpdate, PhoneScreen, PhoneStage, PhoneState, RoomTeam } from '../src/room/protocol.ts'
 
 const PRESENCE_MS = 6000
+const MAX_REVISIONS = 100
 const FAILED_CODE_LIMIT = 10
 const FAILED_CODE_WINDOW_MS = 60_000
 
@@ -21,6 +22,7 @@ interface Presence {
 }
 
 interface Seat {
+  id: string
   teamId: string
   token: string
   presence: Presence
@@ -30,7 +32,7 @@ interface Round {
   id: string
   isOpen: boolean
   isRevealed: boolean
-  answers: Map<string, { value: string | number; revision: number }>
+  answers: Map<string, (string | number)[]>
 }
 
 const isPresent = ({ polls, lastSeen }: Presence) => polls > 0 || Date.now() - lastSeen < PRESENCE_MS
@@ -41,6 +43,8 @@ export class Room {
   private hostKey = ''
   private teams: RoomTeam[] = []
   private stage: PhoneStage = { type: 'lobby' }
+  private gameId = ''
+  private sequence = 0
   private readonly seats = new Map<string, Seat>()
   private readonly rounds = new Map<string, Round>()
   private readonly failedCodes = new Map<string, { count: number; resetAt: number }>()
@@ -56,7 +60,11 @@ export class Room {
     return this.hostKey !== '' && key === this.hostKey
   }
 
-  update({ teams, stage, handledBuzzId }: HostUpdate) {
+  update({ gameId, teams, stage, handledBuzzId }: HostUpdate, sequence: number): boolean {
+    if (!this.advance(sequence)) return false
+    // A STOP the host has not seen yet came first, so nothing it conflicts with may overtake it.
+    if (this.buzz && this.buzz.id !== handledBuzzId && stage.type !== 'lobby') return false
+
     const previousQuestionId = this.questionId
     const wasLocked = this.lockedBy !== null
 
@@ -72,7 +80,8 @@ export class Room {
       const previous = this.rounds.get(previousQuestionId)
       if (previous) previous.isOpen = false
     }
-    if (stage.type === 'lobby') this.rounds.clear()
+    if (stage.type === 'lobby' || gameId !== this.gameId) this.rounds.clear()
+    this.gameId = gameId
     if (this.questionId !== null && !this.rounds.has(this.questionId)) {
       this.rounds.set(this.questionId, { id: randomUUID(), isOpen: true, isRevealed: false, answers: new Map() })
     }
@@ -81,23 +90,31 @@ export class Room {
       round.isOpen = false
       round.isRevealed = true
     }
+    if (stage.type === 'answer' && stage.keptRevisions) this.keepAnswers(stage.keptRevisions)
 
-    if (this.buzz && (hasMoved || this.buzz.id === handledBuzzId || !teamIds.has(this.buzz.teamId))) this.buzz = null
+    this.buzz = null
     if (hasMoved || (wasLocked && this.lockedBy === null)) this.turn++
+    return true
   }
 
-  setEntriesOpen(questionId: string, isOpen: boolean) {
-    if (this.stage.type !== 'answer' || this.stage.questionId !== questionId) {
-      throw new Rejected(409, 'The quiz has moved on')
-    }
+  setEntriesOpen(questionId: string, isOpen: boolean, sequence: number): boolean {
+    if (!this.advance(sequence)) return false
+    if (this.stage.type !== 'answer' || this.stage.questionId !== questionId) return false
     const round = this.currentRound()
-    if (isOpen && round.isRevealed) throw new Rejected(409, 'The answer has been shown')
+    if (isOpen && round.isRevealed) return false
     round.isOpen = isOpen
+    return true
   }
 
-  release(teamId: string) {
+  isSameGame({ gameId, teams, stage }: HostUpdate): boolean {
+    const describe = (id: string, players: RoomTeam[], shown: PhoneStage) =>
+      JSON.stringify([id, players, { ...shown, canBuzz: undefined, keptRevisions: undefined }])
+    return describe(gameId, teams, stage) === describe(this.gameId, this.teams, this.stage)
+  }
+
+  release(seatId: string) {
     for (const seat of this.seats.values()) {
-      if (seat.teamId === teamId) this.seats.delete(seat.token)
+      if (seat.id === seatId) this.seats.delete(seat.token)
     }
   }
 
@@ -111,12 +128,15 @@ export class Room {
       entries = {
         questionId: stage.questionId,
         isOpen: round.isOpen,
-        answers: Object.fromEntries([...round.answers].map(([teamId, { value }]) => [teamId, describe(value)])),
+        canReopen: !round.isRevealed,
+        answers: Object.fromEntries([...round.answers].map(([teamId, values]) => [teamId, describe(values.at(-1)!)])),
+        revisions: Object.fromEntries([...round.answers].map(([teamId, values]) => [teamId, values.length])),
       }
     }
     return {
       code: this.code,
-      seats: [...this.seats.values()].map(({ teamId, presence }) => ({ teamId, isConnected: isPresent(presence) })),
+      sequence: this.sequence,
+      seats: [...this.seats.values()].map(({ id, teamId, presence }) => ({ id, teamId, isConnected: isPresent(presence) })),
       entries,
       buzz: this.buzz,
     }
@@ -133,6 +153,7 @@ export class Room {
     if (!team) throw new Rejected(404, 'That team is no longer playing')
     if (team.isTaken) throw new Rejected(409, 'Another phone already has that team')
     const seat: Seat = {
+      id: randomUUID(),
       teamId,
       token: randomBytes(24).toString('base64url'),
       presence: { polls: 0, lastSeen: Date.now() },
@@ -148,8 +169,9 @@ export class Room {
   phoneState(token: string): PhoneState | null {
     const seat = this.seats.get(token)
     const team = this.teams.find((candidate) => candidate.id === seat?.teamId)
-    if (!team) return null
+    if (!seat || !team) return null
     return {
+      seatId: seat.id,
       team: { name: team.name, color: team.color },
       isPaused: !isPresent(this.host),
       screen: this.phoneScreen(team.id),
@@ -162,10 +184,11 @@ export class Room {
     if (stage.type !== 'answer' || this.currentRound().id !== roundId) throw new Rejected(409, 'The quiz has moved on')
     const round = this.currentRound()
     if (!round.isOpen) throw new Rejected(409, 'Answers are locked')
-    const currentRevision = round.answers.get(teamId)?.revision ?? 0
-    if (revision !== currentRevision) throw new Rejected(409, 'Your answer has already changed')
+    const values = round.answers.get(teamId) ?? []
+    if (revision !== values.length) throw new Rejected(409, 'Your answer has already changed')
+    if (values.length >= MAX_REVISIONS) throw new Rejected(409, 'You have changed this answer too many times')
 
-    round.answers.set(teamId, { value: parseAnswer(answer, stage.options), revision: currentRevision + 1 })
+    round.answers.set(teamId, [...values, parseAnswer(answer, stage.options)])
   }
 
   stop(token: string, { roundId, turn }: Record<string, unknown>) {
@@ -178,7 +201,24 @@ export class Room {
     if (!stage.canBuzz || stage.isFinished || stage.wrongTeamIds.includes(teamId)) {
       throw new Rejected(409, 'You cannot stop the clue yet')
     }
-    this.buzz = { id: randomUUID(), questionId: stage.questionId, teamId }
+    this.buzz = { id: randomUUID(), questionId: stage.questionId, teamId, openedTiles: stage.openedTiles }
+  }
+
+  private advance(sequence: number): boolean {
+    if (!(sequence > this.sequence)) return false
+    this.sequence = sequence
+    return true
+  }
+
+  // The host carried on alone from these answers, so any a phone sent afterwards do not count.
+  private keepAnswers(keptRevisions: Record<string, number>) {
+    const round = this.currentRound()
+    round.isOpen = false
+    for (const [teamId, values] of round.answers) {
+      const kept = values.slice(0, keptRevisions[teamId] ?? 0)
+      if (kept.length > 0) round.answers.set(teamId, kept)
+      else round.answers.delete(teamId)
+    }
   }
 
   private get questionId(): string | null {
@@ -205,7 +245,7 @@ export class Room {
     if (stage.type === 'answer') {
       const { questionNumber, totalQuestions, category, prompt, options, isPicture } = stage
       const { id: roundId, isOpen, answers } = this.currentRound()
-      const own = answers.get(teamId)
+      const own = answers.get(teamId) ?? []
       return {
         type: 'answer',
         roundId,
@@ -216,8 +256,8 @@ export class Room {
         options,
         isPicture,
         isOpen,
-        answer: own?.value ?? null,
-        revision: own?.revision ?? 0,
+        answer: own.at(-1) ?? null,
+        revision: own.length,
       }
     }
     if (stage.type === 'buzzer') {

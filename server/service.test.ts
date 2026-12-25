@@ -16,6 +16,7 @@ const QUESTION: AnswerStage = {
   options: null,
   isPicture: true,
   isRevealed: false,
+  keptRevisions: null,
 }
 const CLUE: BuzzerStage = {
   type: 'buzzer',
@@ -25,6 +26,7 @@ const CLUE: BuzzerStage = {
   category: 'Catchphrase',
   prompt: 'Say what you see',
   canBuzz: true,
+  openedTiles: [1],
   guessingTeamId: null,
   wrongTeamIds: [],
   isFinished: false,
@@ -71,12 +73,24 @@ let service: Service
 let phoneUrl = ''
 let code = ''
 let auth: Record<string, string> = {}
+let sequence = 0
 
 const host = (path: string, body: object) => call(service.hostUrl, path, { body, headers: auth })
-const publish = async (stage: PhoneStage, handledBuzzId: string | null = null, teams = TEAMS) => {
-  const reply = await host('/room/update', { teams, stage, handledBuzzId })
+const describe = (stage: PhoneStage, handledBuzzId: string | null = null, teams = TEAMS, gameId = 'game-1') => ({ gameId, teams, stage, handledBuzzId })
+const update = async (...game: Parameters<typeof describe>) => {
+  const reply = await host('/room/update', { ...describe(...game), sequence: ++sequence })
   assert.equal(reply.status, 200, reply.text)
+  return reply.body
 }
+const publish = async (...game: Parameters<typeof describe>) => {
+  const reply = await update(...game)
+  assert.equal(reply.isAccepted, true)
+  return reply.state
+}
+const setEntriesOpen = async (isOpen: boolean) =>
+  (await host('/room/entries', { questionId: QUESTION.questionId, isOpen, sequence: ++sequence })).body
+const release = async (teamId: string) =>
+  host('/room/release', { seatId: (await hostState()).seats.find((seat: { teamId: string }) => seat.teamId === teamId)?.id })
 const hostState = async () => (await call(service.hostUrl, '/room/state', { headers: auth })).body.state
 const join = async (teamId: string) => {
   const reply = await call(phoneUrl, '/join', { body: { code, teamId } })
@@ -113,7 +127,7 @@ test('phones get only the join page and never the quiz, its answers or other fil
 })
 
 test('only the quiz window on this computer can act as the host', async () => {
-  const update = { teams: TEAMS, stage: { type: 'lobby' }, handledBuzzId: null }
+  const update = { ...describe({ type: 'lobby' }), sequence: ++sequence }
   assert.equal((await call(service.hostUrl, '/room/update', { body: update })).status, 401)
   assert.equal((await call(service.hostUrl, '/room/update', { body: update, headers: { ...auth, Origin: 'http://evil.example' } })).status, 403)
   assert.equal((await call(service.hostUrl, '/room/update', { body: update, headers: { ...auth, Origin: phoneUrl } })).status, 403)
@@ -121,11 +135,11 @@ test('only the quiz window on this computer can act as the host', async () => {
   assert.equal((await call(phoneUrl, '/', { headers: { Host: 'evil.example' } })).status, 421)
 
   const oldAuth = auth
-  const { key } = (await call(service.hostUrl, '/room/take-over', { body: {} })).body
+  const { key } = (await call(service.hostUrl, '/room/take-over', { body: describe({ type: 'lobby' }) })).body
   auth = oldAuth
-  assert.equal((await host('/room/release', { teamId: 'team-0' })).status, 401)
+  assert.equal((await host('/room/release', {})).status, 401)
   auth = { Authorization: `Bearer ${key}` }
-  assert.equal((await host('/room/release', { teamId: 'team-0' })).status, 200)
+  assert.equal((await host('/room/release', {})).status, 200)
 })
 
 test('requests from other sites, wrong types and oversized or malformed bodies are refused', async () => {
@@ -157,11 +171,14 @@ test('a team has one phone until the host frees it', async () => {
 
   const second = await call(phoneUrl, '/join', { body: { code, teamId: 'team-1' }, headers: first })
   assert.equal(second.body.state.team.name, 'Reds')
-  assert.deepEqual((await hostState()).seats, [{ teamId: 'team-0', isConnected: true }])
+  const [seat] = (await hostState()).seats
+  assert.deepEqual([seat.teamId, seat.isConnected], ['team-0', true])
 
-  await host('/room/release', { teamId: 'team-0' })
+  await release('team-0')
   assert.equal((await call(phoneUrl, '/state', { headers: first })).status, 401)
   await join('team-0')
+  await host('/room/release', { seatId: seat.id })
+  assert.equal((await hostState()).seats.length, 1)
 
   await publish({ type: 'lobby' }, null, [TEAMS[1]])
   assert.deepEqual((await hostState()).seats, [])
@@ -181,10 +198,9 @@ test('answers are kept once, privately, and freeze on lock, reveal and navigatio
   const seenByBlues = (await call(phoneUrl, '/state', { headers: blues })).text
   for (const secret of ['Edam', 'family-cheese', 'team-0', 'Reds']) assert.ok(!seenByBlues.includes(secret), secret)
 
-  const entries = (isOpen: boolean) => host('/room/entries', { questionId: QUESTION.questionId, isOpen })
-  await entries(false)
+  assert.equal((await setEntriesOpen(false)).state.entries.isOpen, false)
   assert.equal((await send('/answer', blues, { roundId, revision: 0, answer: 'Late' })).status, 409)
-  await entries(true)
+  await setEntriesOpen(true)
   assert.equal((await send('/answer', blues, { roundId, revision: 0, answer: 'Feta' })).status, 200)
 
   await publish({ ...QUESTION, questionId: 'next' })
@@ -194,15 +210,73 @@ test('answers are kept once, privately, and freeze on lock, reveal and navigatio
   assert.equal(returned.isOpen, false)
   assert.equal(returned.answer, 'Feta')
 
-  await entries(true)
-  await publish({ ...QUESTION, isRevealed: true })
+  await setEntriesOpen(true)
+  const revealed = await publish({ ...QUESTION, isRevealed: true })
+  assert.deepEqual(revealed.entries.answers, { 'team-0': 'Edam', 'team-1': 'Feta' })
+  assert.equal(revealed.entries.canReopen, false)
   await publish(QUESTION)
-  assert.equal((await entries(true)).status, 409)
+  const reopened = await setEntriesOpen(true)
+  assert.equal(reopened.isAccepted, false)
+  assert.equal(reopened.state.entries.isOpen, false)
   assert.equal((await send('/answer', blues, { roundId, revision: 1, answer: 'Late' })).status, 409)
 
+  const fresh = { questionId: QUESTION.questionId, isOpen: true, canReopen: true, answers: {}, revisions: {} }
   await publish({ type: 'lobby' })
+  assert.deepEqual((await publish(QUESTION)).entries, fresh)
+  await publish({ ...QUESTION, isRevealed: true })
+  assert.deepEqual((await publish(QUESTION, null, TEAMS, 'game-2')).entries, fresh)
+})
+
+test('answers sent after the host carried on alone do not count', async () => {
+  const reds = await join('team-0')
+  const blues = await join('team-1')
   await publish(QUESTION)
-  assert.deepEqual((await hostState()).entries, { questionId: QUESTION.questionId, isOpen: true, answers: {} })
+  const { roundId } = (await phoneState(reds)).screen
+  await send('/answer', reds, { roundId, revision: 0, answer: 'Emus' })
+  const keptRevisions = (await hostState()).entries.revisions
+  await send('/answer', reds, { roundId, revision: 1, answer: 'Penguins' })
+  await send('/answer', blues, { roundId, revision: 0, answer: 'Penguins' })
+
+  const { entries } = await publish({ ...QUESTION, isRevealed: true, keptRevisions })
+  assert.deepEqual(entries.answers, { 'team-0': 'Emus' })
+  assert.equal((await phoneState(reds)).screen.answer, 'Emus')
+  assert.equal((await phoneState(blues)).screen.answer, null)
+})
+
+test('older host messages arriving late change nothing', async () => {
+  await publish(QUESTION)
+  const late = ++sequence
+  await publish({ ...QUESTION, isRevealed: true })
+  const reply = await host('/room/entries', { questionId: QUESTION.questionId, isOpen: true, sequence: late })
+  assert.equal(reply.body.isAccepted, false)
+  assert.equal((await host('/room/update', { ...describe({ type: 'lobby' }), sequence: late })).body.isAccepted, false)
+  assert.equal((await host('/room/update', describe({ type: 'lobby' }))).body.isAccepted, false)
+  assert.equal((await hostState()).entries.isOpen, false)
+})
+
+test('taking over needs the same game and leaves the room alone without it', async () => {
+  const reds = await join('team-0')
+  await publish(QUESTION)
+  const { roundId } = (await phoneState(reds)).screen
+  await send('/answer', reds, { roundId, revision: 0, answer: 'Edam' })
+
+  const takeOver = (body: object) => call(service.hostUrl, '/room/take-over', { body })
+  const wrongGames = [
+    describe({ type: 'lobby' }),
+    describe(QUESTION, null, []),
+    describe(QUESTION, null, TEAMS, 'game-2'),
+    describe({ ...QUESTION, questionId: 'next' }),
+  ]
+  for (const game of wrongGames) assert.equal((await takeOver(game)).status, 409)
+  assert.equal((await takeOver({})).status, 400)
+  const state = await hostState()
+  assert.equal(state.seats.length, 1)
+  assert.deepEqual(state.entries.answers, { 'team-0': 'Edam' })
+
+  const { key } = (await takeOver(describe(QUESTION))).body
+  assert.equal((await call(service.hostUrl, '/room/state', { headers: auth })).status, 401)
+  auth = { Authorization: `Bearer ${key}` }
+  assert.deepEqual((await hostState()).entries.answers, { 'team-0': 'Edam' })
 })
 
 test('multiple choice takes only a listed option', async () => {
@@ -228,7 +302,14 @@ test('the first STOP wins, holds until the host has it, and old ones are refused
   const { buzz } = await hostState()
   assert.equal(buzz.teamId, TEAMS[winner].id)
 
-  await publish(CLUE)
+  assert.deepEqual(buzz.openedTiles, [1])
+
+  const conflicts = [CLUE, { ...CLUE, openedTiles: [1, 2] }, { ...CLUE, guessingTeamId: TEAMS[(winner + 1) % 3].id }, { ...CLUE, isFinished: true }, QUESTION]
+  for (const stage of conflicts) {
+    const refused = await update(stage)
+    assert.equal(refused.isAccepted, false)
+    assert.equal(refused.state.buzz.id, buzz.id)
+  }
   const loser = (winner + 1) % 3
   const waiting = (await phoneState(cookies[loser])).screen
   assert.equal(waiting.buzzer, 'other')
@@ -247,6 +328,8 @@ test('the first STOP wins, holds until the host has it, and old ones are refused
 
 test('secrets stay out of the output and the room closes for everyone', async () => {
   const cookie = await join('team-0')
+  const serials = [await call(phoneUrl, '/state', { headers: cookie }), await call(phoneUrl, '/state', { headers: cookie })].map((reply) => reply.body.serial)
+  assert.ok(serials[1] > serials[0])
   const waiting = call(phoneUrl, `/state?seen=${(await call(phoneUrl, '/state', { headers: cookie })).body.tag}`, { headers: cookie })
   await host('/room/close', {})
   assert.deepEqual((await waiting).body.state, { isClosed: true })

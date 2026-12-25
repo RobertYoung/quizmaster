@@ -18,4 +18,5 @@ export interface QuizScores {
 export interface LeaderboardEntry {
   team: Team
   score: number
+  rank: number
 }

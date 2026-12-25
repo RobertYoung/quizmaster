@@ -7,15 +7,18 @@ const app = document.getElementById('app')
 const connection = document.getElementById('connection')
 const problem = document.getElementById('problem')
 
+const noDraft = { roundId: '', text: '' }
+
 let code = /^#\d{6}$/.test(location.hash) ? location.hash.slice(1) : ''
 let state = null
 let tag = ''
+let serial = 0
 let shown = ''
 let poll = null
 let lobbyTimer = 0
-let isSending = false
+let sending = null
 let isEditing = false
-let draft = { roundId: '', text: '' }
+let draft = noDraft
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -66,15 +69,38 @@ function dot(color) {
   return node
 }
 
+function forgetDraft() {
+  draft = noDraft
+  isEditing = false
+}
+
+function leave() {
+  state = null
+  tag = ''
+  serial = 0
+  sending = null
+  forgetDraft()
+}
+
+function moment() {
+  const { roundId, revision, isOpen, turn, buzzer } = state?.screen ?? {}
+  return JSON.stringify([roundId, revision, isOpen, turn, buzzer])
+}
+
 function accept(update) {
+  if (update.serial <= serial) return
+  const before = moment()
+  const { seatId, screen } = state ?? {}
+  serial = update.serial
   tag = update.tag
-  const screen = update.state.screen
-  const previous = state?.screen
-  if (screen?.roundId !== previous?.roundId || screen?.revision !== previous?.revision || screen?.isOpen === false) {
-    isEditing = false
+  state = update.state
+  if (seatId !== state.seatId) forgetDraft()
+  const next = state.screen
+  if (next?.roundId !== screen?.roundId || next?.revision !== screen?.revision || next?.isOpen === false) isEditing = false
+  if (moment() !== before) {
+    sending = null
     problem.textContent = ''
   }
-  state = update.state
   render()
 }
 
@@ -88,7 +114,7 @@ function render() {
 
   const { team, screen, isPaused } = state
   const badge = element('p', { className: 'team' }, dot(team.color), team.name)
-  const isBlocked = isPaused || isSending
+  const isBlocked = isPaused || sending !== null
   switch (screen.type) {
     case 'lobby':
       show(tag, badge, message('You are in!', 'The quiz will start soon.'))
@@ -186,7 +212,7 @@ function answerForm(screen, isBlocked) {
   input.setAttribute('placeholder', 'Your answer')
   const sendButton = element('button', {
     className: 'primary',
-    textContent: isSending ? 'Sending…' : 'Send answer',
+    textContent: sending ? 'Sending…' : 'Send answer',
     disabled: isBlocked || input.value.trim() === '',
   })
   return [
@@ -227,18 +253,23 @@ function sendAnswer({ roundId, revision }, answer) {
   return send('/answer', { roundId, revision, answer }, 'That did not get through. Check the Wi-Fi, then try again.')
 }
 
+// Once the phone has moved on without it, a request has nothing left to say, so its reply is dropped.
 async function send(path, body, fallback) {
-  if (isSending) return
-  isSending = true
+  if (sending) return
+  const mine = (sending = {})
   problem.textContent = ''
   render()
   try {
-    accept(await requestWithin(5000, path, body))
+    const update = await requestWithin(5000, path, body)
+    if (sending !== mine) return
+    sending = null
+    accept(update)
   } catch (error) {
+    if (sending !== mine) return
+    sending = null
     explain(error, fallback)
   }
-  isSending = false
-  if (state) render()
+  render()
 }
 
 async function follow() {
@@ -249,14 +280,13 @@ async function follow() {
     try {
       const update = await request(`/state?seen=${isLost ? '' : tag}`, undefined, poll.signal)
       isLost = false
-      if (update.tag !== tag) accept(update)
-      else render()
+      accept(update)
+      render()
       if (state.isClosed) return
     } catch (error) {
       if (error.status === 401) {
         const wasPlaying = state !== null
-        state = null
-        tag = ''
+        leave()
         setConnection('')
         showJoin()
         if (wasPlaying) problem.textContent = 'The host has freed your team. Choose it again to rejoin.'
@@ -317,7 +347,7 @@ async function showTeams() {
   try {
     const { teams } = await requestWithin(5000, '/lobby', { code })
     setConnection('')
-    if (state || isSending) return
+    if (state || sending) return
     history.replaceState(null, '', `#${code}`)
     show(
       `teams ${JSON.stringify(teams)}`,
@@ -339,6 +369,7 @@ async function showTeams() {
     }
     setConnection('Reconnecting…')
   }
+  clearTimeout(lobbyTimer)
   lobbyTimer = setTimeout(showTeams, LOBBY_REFRESH_MS)
 }
 
@@ -348,18 +379,19 @@ function teamButton({ id, name, color, isTaken }) {
 }
 
 async function join(teamId) {
-  if (isSending) return
-  isSending = true
+  if (sending) return
+  sending = {}
   clearTimeout(lobbyTimer)
   problem.textContent = ''
   try {
     const update = await requestWithin(5000, '/join', { code, teamId })
-    isSending = false
+    sending = null
     accept(update)
     follow()
   } catch (error) {
-    isSending = false
-    await showTeams()
+    sending = null
+    if (error.status) await showTeams()
+    else follow()
     explain(error, 'That did not get through. Try again.')
   }
 }

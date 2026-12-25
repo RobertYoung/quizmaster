@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 import { networkInterfaces } from 'node:os'
 import { extname, join, relative, sep } from 'node:path'
 import { parseArgs } from 'node:util'
-import type { HostRoom, HostStatus } from '../src/room/protocol.ts'
+import type { HostReply, HostRoom, HostStatus, Snapshot } from '../src/room/protocol.ts'
 import { parseHostUpdate } from './hostUpdate.ts'
 import { Rejected, Room } from './room.ts'
 
@@ -68,6 +68,7 @@ const phoneFiles = new Map(
   ])
 )
 let live: LiveRoom | null = null
+let serial = 0
 const waiting = new Set<() => void>()
 
 function loadFile(path: string): StaticFile {
@@ -138,8 +139,9 @@ function recheckWaiting() {
   for (const check of [...waiting]) check()
 }
 
-function withTag(state: unknown) {
-  return { tag: createHash('sha256').update(JSON.stringify(state)).digest('base64url').slice(0, 16), state }
+// Replies can arrive out of order, so the serial tells a page which of two is newer.
+function snapshot<State>(state: State): Snapshot<State> {
+  return { serial: ++serial, tag: createHash('sha256').update(JSON.stringify(state)).digest('base64url').slice(0, 16), state }
 }
 
 // Holds the request until the state differs from the one the caller already has, so changes arrive at once without a socket library.
@@ -151,7 +153,7 @@ function sendWhenChanged(res: ServerResponse, seenTag: string | null, presence: 
       sendJson(res, 401, { error: 'Join the quiz again' })
       return
     }
-    const body = withTag(state)
+    const body = snapshot(state)
     if (isDue || body.tag !== seenTag) sendJson(res, 200, body)
   }
   const check = () => respond(false)
@@ -215,22 +217,22 @@ function phoneRoute({ room, origin }: LiveRoom) {
         return
       case '/join': {
         if (room.seat(token)) {
-          sendJson(res, 200, withTag(room.phoneState(token)))
+          sendJson(res, 200, snapshot(room.phoneState(token)))
           return
         }
         const seat = room.join(body.code, address, String(body.teamId))
-        sendJson(res, 200, withTag(room.phoneState(seat.token)), {
+        sendJson(res, 200, snapshot(room.phoneState(seat.token)), {
           'Set-Cookie': `${TEAM_COOKIE}=${seat.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400`,
         })
         break
       }
       case '/answer':
         room.answer(token, body)
-        sendJson(res, 200, withTag(room.phoneState(token)))
+        sendJson(res, 200, snapshot(room.phoneState(token)))
         break
       case '/stop':
         room.stop(token, body)
-        sendJson(res, 200, withTag(room.phoneState(token)))
+        sendJson(res, 200, snapshot(room.phoneState(token)))
         break
       default:
         throw new Rejected(404, 'Not found')
@@ -319,6 +321,12 @@ const hostServer = createServer(
         return
       case '/room/take-over':
         if (!live) throw new Rejected(409, 'The phone room has closed')
+        if (!live.room.isSameGame(parseHostUpdate(body))) {
+          throw new Rejected(
+            409,
+            'This window does not have the quiz that the phones are playing, so the room was left as it is. Go back to the window running that quiz, or stop and restart the phone service to begin again.'
+          )
+        }
         sendJson(res, 200, { key: live.room.issueHostKey() })
         break
       case '/room/close':
@@ -327,15 +335,15 @@ const hostServer = createServer(
         sendJson(res, 200, {})
         return
       case '/room/update':
-        requireHost(req).room.update(parseHostUpdate(body))
-        sendJson(res, 200, {})
+        sendHostReply(res, requireHost(req), ({ room }) => room.update(parseHostUpdate(body), Number(body.sequence)))
         break
       case '/room/entries':
-        requireHost(req).room.setEntriesOpen(String(body.questionId), body.isOpen === true)
-        sendJson(res, 200, {})
+        sendHostReply(res, requireHost(req), ({ room }) =>
+          room.setEntriesOpen(String(body.questionId), body.isOpen === true, Number(body.sequence))
+        )
         break
       case '/room/release':
-        requireHost(req).room.release(String(body.teamId))
+        requireHost(req).room.release(String(body.seatId))
         sendJson(res, 200, {})
         break
       default:
@@ -344,6 +352,11 @@ const hostServer = createServer(
     recheckWaiting()
   })
 )
+
+function sendHostReply(res: ServerResponse, current: LiveRoom, act: (current: LiveRoom) => boolean) {
+  const isAccepted = act(current)
+  sendJson(res, 200, { isAccepted, ...snapshot(hostView(current)) } satisfies HostReply)
+}
 
 function isStillHost(req: IncomingMessage): boolean {
   try {

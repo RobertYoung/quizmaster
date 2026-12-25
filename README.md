@@ -91,11 +91,11 @@ pnpm phones
 3. Teams scan the QR code, or type the address and room code, then tap their team. The TV shows the same join screen in presenter mode
 4. Start the quiz. A purple bar stays at the top while the room is live, with "Show join screen" for latecomers and "Close phone room" to end it
 
-The host decides everything. Phones lock when you click "Lock entries", reveal the answer or move on, then you mark each team right or wrong. Teams without a phone are marked in the same list. On one shared screen, guesses stay hidden until you reveal the answer. In presenter mode they also appear beside your private notes, and never on the TV.
+The host decides everything. Phones lock when you click "Lock entries", reveal the answer or move on, and the screens only change once the phones have locked. Then you mark each team right or wrong. Teams without a phone are marked in the same list. On one shared screen, guesses stay hidden until you reveal the answer. In presenter mode they also appear beside your private notes, and never on the TV.
 
-The first STOP to reach this computer wins and freezes the clue. The team still answers out loud, and you can always stop the clue yourself. Teams can change an answer until entries lock.
+The first STOP to reach this computer wins and freezes the clue. The team still answers out loud, and you can always stop the clue yourself. A STOP that arrives before your next tile, zoom or manual stop always counts first. Teams can change an answer until entries lock.
 
-A phone keeps its team after a refresh or a dropped connection. If a phone is lost, or the wrong one joined, click "Free" beside the team on the join screen. If the service stops, carry on without phones. You can open a new room from the settings menu, and teams join again with the new code.
+A phone keeps its team after a refresh or a dropped connection. If a phone is lost, or the wrong one joined, click "Free" beside the team on the join screen. If the phones do not confirm something, nothing changes and the purple bar offers "Carry on without phones", which uses the answers received so far. If the service stops, carry on the same way. You can open a new room from the settings menu, and teams join again with the new code. To move the host to another window, choose "Control it from here" there. It only works in a browser that has the same game saved, so an old or blank window cannot disturb the room.
 
 If a phone cannot open the page:
 
@@ -112,7 +112,7 @@ Only use Wi-Fi you trust, because the connection is not encrypted. The quiz itse
 | Space | Reveal/Hide answer |
 | → | Next question |
 | ← | Previous question |
-| S | Toggle scoreboard |
+| S | Toggle scoreboard (the quiz waits while it is showing) |
 | F | Toggle fullscreen |
 | 1-9 | Open a tile (catchphrase questions) |
 | Z | Zoom out (zoom questions) |

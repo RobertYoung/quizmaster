@@ -10,7 +10,10 @@ export default function HostJoinPanel({ phones, room, teams }: { phones: PhoneRo
         details={{ url: room.url, code: room.code, joinedTeamIds: room.seats.map((seat) => seat.teamId) }}
         teams={teams}
         offlineTeamIds={room.seats.filter((seat) => !seat.isConnected).map((seat) => seat.teamId)}
-        onRelease={phones.release}
+        onRelease={(teamId) => {
+          const seat = room.seats.find((candidate) => candidate.teamId === teamId)
+          if (seat) phones.release(seat.id)
+        }}
       />
       <p className="mt-4 text-sm text-slate-300">
         One phone for each team. Free a team if its phone is lost or the wrong phone joined. Teams without a phone can

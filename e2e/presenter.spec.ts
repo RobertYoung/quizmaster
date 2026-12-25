@@ -252,6 +252,8 @@ test.describe("Presenter mode", () => {
     await button(page, /Show scoreboard on TV/).click();
     await expect(tv.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Scoreboard" })).toHaveCount(0);
+    for (const name of [/Reveal Answer/, /Next/, /Previous/]) await expect(button(page, name)).toBeDisabled();
+    await expect(page.getByText("Hide the scoreboard to carry on")).toBeVisible();
     await page.keyboard.press("s");
     await expect(tv.getByRole("heading", { name: "What is the capital of France?" })).toBeVisible();
     await expect(tv.getByRole("heading", { name: "Scoreboard" })).toHaveCount(0);

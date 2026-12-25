@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuiz } from '../../context/QuizContext'
 import { useScore } from '../../context/ScoreContext'
+import { useKeepKeysFromQuiz } from '../useKeepKeysFromQuiz'
 import QuestionSetSelector from './QuestionSetSelector'
 
 interface SettingsMenuProps {
@@ -16,6 +17,12 @@ export default function SettingsMenu({ onResetGame, onPresent, onShowPhones }: S
   const [showQuestionSetSelector, setShowQuestionSetSelector] = useState(false)
   const { state, dispatch: quizDispatch, selectQuestionSet } = useQuiz()
   const { dispatch: scoreDispatch } = useScore()
+
+  useKeepKeysFromQuiz(isOpen || showConfirm || showQuestionSetSelector, () => {
+    setIsOpen(false)
+    setShowConfirm(false)
+    setShowQuestionSetSelector(false)
+  })
 
   const handleReset = () => {
     quizDispatch({ type: 'RESET_QUIZ' })

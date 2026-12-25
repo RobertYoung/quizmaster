@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Buzz, HostRoom, HostStatus, HostUpdate, PhoneStage, RoomTeam } from './protocol'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Buzz, HostReply, HostRoom, HostStatus, HostUpdate, PhoneStage, RoomEntries, RoomTeam, Snapshot } from './protocol'
 
 const KEY_STORAGE = 'quizmaster-phone-room-key'
+const KEPT_STORAGE = 'quizmaster-kept-answers'
 const POLL_TIMEOUT_MS = 15_000
 const REQUEST_TIMEOUT_MS = 5000
 const RETRY_MS = 1000
+const WAITING_NOTICE_MS = 300
+const NO_REPLY = 'The phone service did not answer. Try again.'
 
 const isServiceAvailable = document.querySelector('meta[name="quizmaster-phones"]') !== null
 
@@ -29,10 +33,26 @@ async function request<T>(path: string, key: string | null, body?: object, signa
   return result
 }
 
+export interface RoomGame {
+  gameId: string
+  teams: RoomTeam[]
+  stage: PhoneStage
+}
+
+export interface Move {
+  stage: PhoneStage
+  apply: () => void
+}
+
+type PlanMove = () => Move | null
+
 export interface PhoneRoom {
   isAvailable: boolean
   room: HostRoom | null
+  entries: RoomEntries | null
   isConnected: boolean
+  isWaiting: boolean
+  isUnconfirmed: boolean
   isOpenElsewhere: boolean
   addresses: HostStatus['addresses']
   problem: string
@@ -40,29 +60,108 @@ export interface PhoneRoom {
   open: (address: string) => void
   takeOver: () => void
   close: () => void
-  release: (teamId: string) => void
+  release: (seatId: string) => void
   setEntriesOpen: (questionId: string, isOpen: boolean) => void
+  move: (plan: PlanMove) => void
+  carryOn: () => void
+  dismissProblem: () => void
 }
 
-export function usePhoneRoom(teams: RoomTeam[], stage: PhoneStage, onBuzz: (buzz: Buzz) => void): PhoneRoom {
+export function usePhoneRoom(game: RoomGame, onBuzz: (buzz: Buzz) => void, readSavedGame: () => RoomGame): PhoneRoom {
   const [key, setKey] = useState(() => (isServiceAvailable ? sessionStorage.getItem(KEY_STORAGE) : null))
   const [room, setRoom] = useState<HostRoom | null>(null)
   const [isConnected, setIsConnected] = useState(false)
   const [status, setStatus] = useState<HostStatus>({ isOpen: false, addresses: [] })
   const [problem, setProblem] = useState('')
   const [handledBuzzId, setHandledBuzzId] = useState<string | null>(null)
-  const onBuzzRef = useRef(onBuzz)
-  const publishing = useRef(Promise.resolve())
-  const update = JSON.stringify({
-    teams: teams.map(({ id, name, color }) => ({ id, name, color })),
-    stage,
-    handledBuzzId,
-  } satisfies HostUpdate)
-  const latestUpdate = useRef(update)
+  const [keptEntries, setKeptEntries] = useState<Record<string, RoomEntries>>(() =>
+    JSON.parse(sessionStorage.getItem(KEPT_STORAGE) ?? '{}')
+  )
+  const [isWaiting, setIsWaiting] = useState(false)
+  const [unconfirmed, setUnconfirmed] = useState<{ plan: PlanMove } | null>(null)
 
-  useEffect(() => {
-    onBuzzRef.current = onBuzz
-  }, [onBuzz])
+  const describe = ({ gameId, teams, stage }: RoomGame): HostUpdate => ({
+    gameId,
+    teams: teams.map(({ id, name, color }) => ({ id, name, color })),
+    stage:
+      stage.type === 'answer'
+        ? { ...stage, keptRevisions: keptEntries[`${gameId}/${stage.questionId}`]?.revisions ?? null }
+        : stage,
+    handledBuzzId,
+  })
+  const update = JSON.stringify(describe(game))
+  const current = { key, room, isConnected, game, update, describe, onBuzz }
+  const latest = useRef(current)
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const poll = useRef<AbortController | null>(null)
+  const published = useRef('')
+  const sequence = useRef(0)
+  const serial = useRef(0)
+  const seenBuzzId = useRef('')
+  const isMoving = useRef(false)
+
+  useLayoutEffect(() => {
+    latest.current = current
+  })
+
+  useEffect(() => sessionStorage.setItem(KEPT_STORAGE, JSON.stringify(keptEntries)), [keptEntries])
+
+  // Host moves, STOPs and publishes run one at a time, so each is judged against the game the one before it left.
+  const enqueue = useCallback((job: () => Promise<void> | void) => {
+    queue.current = queue.current.then(job).catch((error) => console.error('Phone room:', error))
+  }, [])
+
+  const receive = useCallback(
+    ({ serial: newSerial, state }: Snapshot<HostRoom>): boolean => {
+      if (newSerial <= serial.current) return false
+      serial.current = newSerial
+      sequence.current = Math.max(sequence.current, state.sequence)
+      flushSync(() => {
+        setRoom(state)
+        setIsConnected(true)
+      })
+      const { buzz } = state
+      if (buzz && buzz.id !== seenBuzzId.current) {
+        seenBuzzId.current = buzz.id
+        enqueue(() =>
+          flushSync(() => {
+            latest.current.onBuzz(buzz)
+            setHandledBuzzId(buzz.id)
+          })
+        )
+      }
+      return true
+    },
+    [enqueue]
+  )
+
+  const send = useCallback(
+    async (path: string, body: object): Promise<boolean> => {
+      const sentWith = latest.current.key
+      try {
+        const reply = await request<HostReply>(path, sentWith, { ...body, sequence: ++sequence.current })
+        if (latest.current.key === sentWith) receive(reply)
+        return reply.isAccepted
+      } catch (error) {
+        published.current = ''
+        if (!(error instanceof RequestError)) {
+          flushSync(() => setIsConnected(false))
+          poll.current?.abort()
+        }
+        throw error
+      }
+    },
+    [receive]
+  )
+
+  const publish = useCallback(
+    async (next: string): Promise<boolean> => {
+      const isAccepted = await send('/room/update', JSON.parse(next))
+      if (isAccepted) published.current = next
+      return isAccepted
+    },
+    [send]
+  )
 
   const refresh = useCallback(() => {
     request<HostStatus>('/room/status', null).then(setStatus, () =>
@@ -75,6 +174,8 @@ export function usePhoneRoom(teams: RoomTeam[], stage: PhoneStage, onBuzz: (buzz
     setKey(null)
     setRoom(null)
     setIsConnected(false)
+    setUnconfirmed(null)
+    setKeptEntries({})
     refresh()
   }, [refresh])
 
@@ -84,96 +185,166 @@ export function usePhoneRoom(teams: RoomTeam[], stage: PhoneStage, onBuzz: (buzz
 
   useEffect(() => {
     if (key === null) return
-    const stopped = new AbortController()
+    let isStopped = false
+    let finishFirstPoll = () => {}
+    published.current = ''
+    serial.current = 0
+    const firstPoll = new Promise<void>((resolve) => (finishFirstPoll = resolve))
+    enqueue(() => firstPoll)
 
     const follow = async () => {
       let tag = ''
-      let lastBuzzId: string | null = null
-      while (!stopped.signal.aborted) {
+      while (!isStopped) {
         const giveUp = new AbortController()
-        const timer = setTimeout(() => giveUp.abort(), POLL_TIMEOUT_MS)
-        const stop = () => giveUp.abort()
-        stopped.signal.addEventListener('abort', stop)
+        poll.current = giveUp
+        const timer = setTimeout(() => giveUp.abort(), tag === '' ? REQUEST_TIMEOUT_MS : POLL_TIMEOUT_MS)
         try {
-          const next = await request<{ tag: string; state: HostRoom }>(`/room/state?seen=${tag}`, key, undefined, giveUp.signal)
-          if (stopped.signal.aborted) return
-          tag = next.tag
-          const { buzz } = next.state
-          if (buzz && buzz.id !== lastBuzzId) {
-            lastBuzzId = buzz.id
-            onBuzzRef.current(buzz)
-            setHandledBuzzId(buzz.id)
-          }
-          setRoom(next.state)
-          setIsConnected(true)
+          const next = await request<Snapshot<HostRoom>>(`/room/state?seen=${tag}`, key, undefined, giveUp.signal)
+          if (isStopped) return
+          if (receive(next)) tag = next.tag
         } catch (error) {
-          if (stopped.signal.aborted) return
+          if (isStopped) return
           if (error instanceof RequestError && error.status === 401) {
-            setProblem('The phone room has closed or moved to another window.')
-            forget()
+            flushSync(() => {
+              setProblem('The phone room has closed or moved to another window.')
+              forget()
+            })
             return
           }
           tag = ''
-          setIsConnected(false)
+          flushSync(() => setIsConnected(false))
+          finishFirstPoll()
           await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
         } finally {
           clearTimeout(timer)
-          stopped.signal.removeEventListener('abort', stop)
+          finishFirstPoll()
         }
       }
     }
 
     follow()
-    return () => stopped.abort()
-  }, [key, forget])
+    return () => {
+      isStopped = true
+      poll.current?.abort()
+      finishFirstPoll()
+    }
+  }, [key, enqueue, forget, receive])
 
   useEffect(() => {
-    latestUpdate.current = update
     if (key === null || !isConnected) return
-    publishing.current = publishing.current.then(async () => {
-      if (latestUpdate.current !== update) return
-      await request('/room/update', key, JSON.parse(update)).catch((error) => {
-        if (!(error instanceof RequestError)) setIsConnected(false)
-      })
+    enqueue(async () => {
+      const { key, isConnected, update } = latest.current
+      if (key === null || !isConnected || published.current === update) return
+      await publish(update).catch(() => {})
     })
-  }, [update, key, isConnected])
+  }, [update, key, isConnected, enqueue, publish])
 
-  const act = (path: string, body: object) => {
-    setProblem('')
-    request(path, key, body).catch((error) =>
-      setProblem(error instanceof RequestError ? error.message : 'The phone service did not answer. Try again.')
-    )
+  const applyAlone = ({ apply }: Move) => {
+    const { game, room } = latest.current
+    flushSync(() => {
+      if (game.stage.type === 'answer') {
+        const { questionId } = game.stage
+        const known = room?.entries?.questionId === questionId ? room.entries : { questionId, answers: {}, revisions: {} }
+        setKeptEntries((kept) => ({
+          [`${game.gameId}/${questionId}`]: { ...known, isOpen: false, canReopen: false },
+          ...kept,
+        }))
+      }
+      setUnconfirmed(null)
+      apply()
+    })
   }
 
-  const start = (path: string, body: object) => {
+  const move = (plan: PlanMove) => {
+    if (key === null) {
+      plan()?.apply()
+      return
+    }
+    // The host pressed this without seeing what the last press did, so it may no longer be what they want.
+    if (isMoving.current) return
+    isMoving.current = true
+    const timer = setTimeout(() => setIsWaiting(true), WAITING_NOTICE_MS)
+    enqueue(async () => {
+      try {
+        const planned = plan()
+        if (!planned) return
+        const { key, isConnected, game, describe } = latest.current
+        if (key === null || !isConnected) {
+          applyAlone(planned)
+          return
+        }
+        const isAccepted = await publish(JSON.stringify(describe({ ...game, stage: planned.stage })))
+        flushSync(() => {
+          setUnconfirmed(null)
+          if (isAccepted) planned.apply()
+        })
+      } catch {
+        setUnconfirmed({ plan })
+      } finally {
+        clearTimeout(timer)
+        setIsWaiting(false)
+        isMoving.current = false
+      }
+    })
+  }
+
+  const start = (path: string, body: object, onStarted: (key: string) => void) => {
     setProblem('')
     request<{ key: string }>(path, null, body).then(
       (result) => {
         sessionStorage.setItem(KEY_STORAGE, result.key)
-        setKey(result.key)
+        onStarted(result.key)
       },
       (error) => {
-        setProblem(error instanceof RequestError ? error.message : 'The phone service did not answer. Try again.')
+        setProblem(error instanceof RequestError ? error.message : NO_REPLY)
         refresh()
       }
     )
   }
 
+  const { stage } = game
+  const liveEntries = stage.type === 'answer' && room?.entries?.questionId === stage.questionId ? room.entries : null
+
   return {
     isAvailable: isServiceAvailable,
     room,
+    entries: (stage.type === 'answer' && keptEntries[`${game.gameId}/${stage.questionId}`]) || liveEntries,
     isConnected,
+    isWaiting,
+    isUnconfirmed: unconfirmed !== null,
     isOpenElsewhere: key === null && status.isOpen,
     addresses: status.addresses,
     problem,
     refresh,
-    open: (address) => start('/room/open', { address }),
-    takeOver: () => start('/room/take-over', {}),
+    open: (address) => start('/room/open', { address }, setKey),
+    // This window may be showing an older game, so it reloads the saved one that the service has just matched.
+    takeOver: () => start('/room/take-over', describe(readSavedGame()), () => window.location.reload()),
     close: () => {
       setProblem('')
       request('/room/close', key, {}).catch(() => {}).finally(forget)
     },
-    release: (teamId) => act('/room/release', { teamId }),
-    setEntriesOpen: (questionId, isOpen) => act('/room/entries', { questionId, isOpen }),
+    release: (seatId) => {
+      setProblem('')
+      request('/room/release', key, { seatId }).catch((error) =>
+        setProblem(error instanceof RequestError ? error.message : NO_REPLY)
+      )
+    },
+    setEntriesOpen: (questionId, isOpen) => {
+      setProblem('')
+      enqueue(async () => {
+        const isAccepted = await send('/room/entries', { questionId, isOpen }).catch(() => false)
+        if (!isAccepted) setProblem(`Phones did not confirm, so entries may not be ${isOpen ? 'open' : 'locked'}. Try again.`)
+      })
+    },
+    move,
+    carryOn: () => {
+      const plan = unconfirmed?.plan
+      setUnconfirmed(null)
+      enqueue(() => {
+        const planned = plan?.()
+        if (planned) applyAlone(planned)
+      })
+    },
+    dismissProblem: () => setProblem(''),
   }
 }

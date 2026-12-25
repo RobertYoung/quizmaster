@@ -1,18 +1,14 @@
 import { ReactNode, useEffect, useRef } from 'react'
+import { useKeepKeysFromQuiz } from '../useKeepKeysFromQuiz'
 
 export default function JoinDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  useKeepKeysFromQuiz(true)
 
   useEffect(() => {
     const dialog = ref.current
-    // The quiz listens for keys on the window, and must not move on behind the dialog.
-    const keepKeysFromQuiz = (e: KeyboardEvent) => e.stopImmediatePropagation()
     dialog?.showModal()
-    window.addEventListener('keydown', keepKeysFromQuiz, true)
-    return () => {
-      window.removeEventListener('keydown', keepKeysFromQuiz, true)
-      dialog?.close()
-    }
+    return () => dialog?.close()
   }, [])
 
   return (

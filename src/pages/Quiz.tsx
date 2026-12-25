@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuiz } from '../context/QuizContext'
+import { describePosition, PerformAction } from '../context/quizState'
 import { useScore } from '../context/ScoreContext'
 import QuestionCard from '../components/quiz/QuestionCard'
 import CatchphraseCard from '../components/quiz/CatchphraseCard'
@@ -19,10 +20,11 @@ interface QuizProps {
   isPresenting: boolean
   onPresent: () => void
   phones: PhoneRoom
+  perform: PerformAction
   areNotesVisible: boolean
 }
 
-export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPresenting, onPresent, phones, areNotesVisible }: QuizProps) {
+export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPresenting, onPresent, phones, perform, areNotesVisible }: QuizProps) {
   const { state, dispatch, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber, currentClue, currentClueIndex } = useQuiz()
   const { state: scoreState, toggleQuestionAward, setQuestionWinner, getQuestionAwards } = useScore()
 
@@ -47,13 +49,18 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
 
+      if (showScoreboard && e.key !== 's' && e.key !== 'f') {
+        if (e.key === ' ') e.preventDefault()
+        return
+      }
+
       // Handle section intro navigation
       if (state.showingSectionIntro) {
         if (e.key === ' ' || e.key === 'Enter') {
           e.preventDefault()
-          dispatch({ type: 'DISMISS_SECTION_INTRO' })
+          perform({ type: 'DISMISS_SECTION_INTRO' })
         } else if (e.key === 'ArrowLeft') {
-          dispatch({ type: 'PREVIOUS_QUESTION' })
+          perform({ type: 'PREVIOUS_QUESTION' })
         } else if (e.key === 's') {
           setShowScoreboard((prev) => !prev)
         }
@@ -62,9 +69,9 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
       if (catchphraseId !== null) {
         const isRevealKey = isZoom ? e.key.toLowerCase() === 'z' : /^[1-9]$/.test(e.key)
-        if (isRevealKey && !e.repeat && !showScoreboard && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (isRevealKey && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
           const tile = isZoom ? nextZoomStep : Number(e.key)
-          dispatch({
+          perform({
             type: 'UPDATE_CATCHPHRASE',
             payload: { questionId: catchphraseId, action: { type: 'OPEN_TILE', tile } },
           })
@@ -76,16 +83,16 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
         case ' ':
           e.preventDefault()
           if (state.isAnswerRevealed) {
-            dispatch({ type: 'HIDE_ANSWER' })
+            perform({ type: 'HIDE_ANSWER' })
           } else {
-            dispatch({ type: 'REVEAL_ANSWER' })
+            perform({ type: 'REVEAL_ANSWER' })
           }
           break
         case 'ArrowRight':
-          dispatch({ type: 'NEXT_QUESTION' })
+          perform({ type: 'NEXT_QUESTION' })
           break
         case 'ArrowLeft':
-          dispatch({ type: 'PREVIOUS_QUESTION' })
+          perform({ type: 'PREVIOUS_QUESTION' })
           break
         case 's':
           setShowScoreboard((prev) => !prev)
@@ -102,7 +109,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [state.isAnswerRevealed, state.showingSectionIntro, catchphraseId, isZoom, nextZoomStep, showScoreboard, setShowScoreboard, dispatch])
+  }, [state.isAnswerRevealed, state.showingSectionIntro, catchphraseId, isZoom, nextZoomStep, showScoreboard, setShowScoreboard, perform])
 
   const handleTogglePoints = (teamId: string) => {
     if (currentCategory && currentQuestion) {
@@ -117,9 +124,10 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
   const updateClue = (action: CatchphraseAction) => {
     if (!currentQuestion || !currentClue || currentClue.finished) return
-    dispatch({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: currentQuestion.id, action } })
-    if (action.type === 'MARK_CORRECT') setClueWinner(currentClue.guessingTeamId)
-    if (action.type === 'MARK_WRONG' || action.type === 'FINISH') setClueWinner(null)
+    perform({ type: 'UPDATE_CATCHPHRASE', payload: { questionId: currentQuestion.id, action } }, (before) => {
+      if (action.type === 'MARK_CORRECT') setClueWinner(describePosition(before).currentClue?.guessingTeamId ?? null)
+      if (action.type === 'MARK_WRONG' || action.type === 'FINISH') setClueWinner(null)
+    })
   }
 
   const questionAwards = currentQuestion ? getQuestionAwards(currentQuestion.id) : []
@@ -137,11 +145,12 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
           <SectionIntro
             key={`section-${currentCategory.id}`}
             category={currentCategory}
-            onStart={() => dispatch({ type: 'DISMISS_SECTION_INTRO' })}
+            onStart={() => perform({ type: 'DISMISS_SECTION_INTRO' })}
             onShowScoreboard={() => setShowScoreboard((prev) => !prev)}
             isScoreboardOnTv={isPresenting && showScoreboard}
-            onPrevious={() => dispatch({ type: 'PREVIOUS_QUESTION' })}
+            onPrevious={() => perform({ type: 'PREVIOUS_QUESTION' })}
             canGoPrevious={state.currentCategoryIndex > 0}
+            isCovered={showScoreboard}
           />
         </AnimatePresence>
 
@@ -203,7 +212,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
       {/* Main Content */}
       <main className={`flex-1 flex items-center justify-center ${currentClue ? 'p-4' : 'p-8'}`}>
         <div className={`w-full ${currentClue ? 'max-w-[110rem]' : 'max-w-5xl'}`}>
-          <div style={{ zoom: isPresenting ? (currentClue ? 0.75 : 0.6) : undefined }}>
+          <fieldset disabled={showScoreboard} className="min-w-0" style={{ zoom: isPresenting ? (currentClue ? 0.75 : 0.6) : undefined }}>
             <AnimatePresence mode="wait">
               {shownQuestion.type === 'catchphrase' && currentClue ? (
                 <CatchphraseCard
@@ -226,7 +235,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
                 />
               )}
             </AnimatePresence>
-          </div>
+          </fieldset>
 
           {phones.room && !currentClue && (
             <PhoneAnswers
@@ -285,11 +294,12 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
 
       {/* Host Controls */}
       <HostControls
-        onReveal={() => dispatch({ type: 'REVEAL_ANSWER' })}
-        onHide={() => dispatch({ type: 'HIDE_ANSWER' })}
-        onNext={() => dispatch({ type: 'NEXT_QUESTION' })}
-        onPrevious={() => dispatch({ type: 'PREVIOUS_QUESTION' })}
+        onReveal={() => perform({ type: 'REVEAL_ANSWER' })}
+        onHide={() => perform({ type: 'HIDE_ANSWER' })}
+        onNext={() => perform({ type: 'NEXT_QUESTION' })}
+        onPrevious={() => perform({ type: 'PREVIOUS_QUESTION' })}
         isAnswerRevealed={state.isAnswerRevealed}
+        isCovered={showScoreboard}
         canGoPrevious={currentQuestionNumber > 1 && (currentClue?.guessingTeamId ?? null) === null}
         canGoNext={currentClue?.finished ?? true}
         primaryShortcut={isZoom ? 'Z: Zoom out' : currentClue ? '1-9: Open tile' : undefined}
@@ -297,7 +307,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
           currentClue && (
             <button
               onClick={() => updateClue({ type: 'FINISH' })}
-              disabled={currentClue.finished || currentClue.guessingTeamId !== null}
+              disabled={showScoreboard || currentClue.finished || currentClue.guessingTeamId !== null}
               className="px-6 py-3 rounded-lg font-semibold bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white transition-colors"
             >
               {currentClue.finished ? 'Clue finished' : 'Finish unanswered'}

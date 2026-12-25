@@ -22,6 +22,10 @@ function flag(value: unknown): boolean {
   return typeof value === 'boolean' ? value : fail()
 }
 
+function revisions(value: unknown): Record<string, number> {
+  return Object.fromEntries(Object.entries(fields(value)).slice(0, MAX_TEAMS).map(([id, kept]) => [id, count(kept)]))
+}
+
 function list<T>(value: unknown, parse: (item: unknown) => T): T[] {
   return Array.isArray(value) && value.length <= MAX_TEAMS ? value.map(parse) : fail()
 }
@@ -54,6 +58,7 @@ function parseStage(value: unknown): PhoneStage {
       options: stage.options === null ? null : list(stage.options, text),
       isPicture: flag(stage.isPicture),
       isRevealed: flag(stage.isRevealed),
+      keptRevisions: stage.keptRevisions === null ? null : revisions(stage.keptRevisions),
     }
   }
   if (stage.type === 'buzzer') {
@@ -61,6 +66,7 @@ function parseStage(value: unknown): PhoneStage {
       ...question,
       type: 'buzzer',
       canBuzz: flag(stage.canBuzz),
+      openedTiles: list(stage.openedTiles, count),
       guessingTeamId: stage.guessingTeamId === null ? null : text(stage.guessingTeamId),
       wrongTeamIds: list(stage.wrongTeamIds, text),
       isFinished: flag(stage.isFinished),
@@ -71,6 +77,7 @@ function parseStage(value: unknown): PhoneStage {
 
 export function parseHostUpdate(value: Fields): HostUpdate {
   return {
+    gameId: text(value.gameId),
     teams: list(value.teams, parseTeam),
     stage: parseStage(value.stage),
     handledBuzzId: value.handledBuzzId === null ? null : text(value.handledBuzzId),

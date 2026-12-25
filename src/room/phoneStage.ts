@@ -21,6 +21,7 @@ export function phoneStage(view: AudienceView, isBoardCovered: boolean): PhoneSt
       ...shared,
       type: 'buzzer',
       canBuzz: openedTiles.length > 0 && !isBoardCovered,
+      openedTiles,
       guessingTeamId,
       wrongTeamIds,
       isFinished: finished,
@@ -32,5 +33,6 @@ export function phoneStage(view: AudienceView, isBoardCovered: boolean): PhoneSt
     options: question.type === 'multiple-choice' ? question.options : null,
     isPicture: question.type === 'picture',
     isRevealed: isAnswerRevealed,
+    keptRevisions: null,
   }
 }

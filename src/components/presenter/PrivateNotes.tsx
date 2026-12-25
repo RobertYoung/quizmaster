@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import type { Page } from '../../App'
+import { Page } from '../../context/gameView'
 import { useQuiz } from '../../context/QuizContext'
 import { useScore } from '../../context/ScoreContext'
 import { Presenter } from '../../context/usePresenter'

@@ -8,9 +8,10 @@ interface SectionIntroProps {
   isScoreboardOnTv?: boolean
   onPrevious?: () => void
   canGoPrevious?: boolean
+  isCovered?: boolean
 }
 
-export default function SectionIntro({ category, onStart, onShowScoreboard, isScoreboardOnTv = false, onPrevious, canGoPrevious = false }: SectionIntroProps) {
+export default function SectionIntro({ category, onStart, onShowScoreboard, isScoreboardOnTv = false, onPrevious, canGoPrevious = false, isCovered = false }: SectionIntroProps) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
@@ -92,7 +93,8 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, isSc
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onPrevious}
-                className="px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
+                disabled={isCovered}
+                className="disabled:opacity-40 disabled:cursor-not-allowed px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
               >
                 ← Previous
               </motion.button>
@@ -109,7 +111,8 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, isSc
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={onStart}
-              className="px-8 py-4 text-xl font-semibold text-white rounded-xl transition-colors"
+              disabled={isCovered}
+              className="disabled:opacity-40 disabled:cursor-not-allowed px-8 py-4 text-xl font-semibold text-white rounded-xl transition-colors"
               style={{ backgroundColor: category.color }}
             >
               Start Section
@@ -122,7 +125,7 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, isSc
             transition={{ delay: 1 }}
             className="text-slate-500 text-sm mt-6"
           >
-            Press Space or Enter to continue{canGoPrevious ? ' • ← to go back' : ''}
+            {isCovered ? 'Press S to hide the leaderboard first' : `Press Space or Enter to continue${canGoPrevious ? ' • ← to go back' : ''}`}
           </motion.p>
         </>
       )}
