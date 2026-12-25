@@ -154,6 +154,7 @@ test.describe("Quizmaster App", () => {
       await page.keyboard.press(key);
       await expect.poll(position).toEqual(expected);
     };
+    await expect(page.getByText("Question 18 of 72")).toBeVisible();
     await press("ArrowLeft", [2, 0]);
     await press("ArrowLeft", [2, "intro"]);
     await press("ArrowLeft", [1, last]);
