@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Dispatch, SetStateAction, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuiz } from '../context/QuizContext'
 import { useScore } from '../context/ScoreContext'
@@ -8,15 +8,19 @@ import SectionIntro from '../components/quiz/SectionIntro'
 import HostControls from '../components/navigation/HostControls'
 import Scoreboard from '../components/scoring/Scoreboard'
 import { CatchphraseAction, cluePoints } from '../context/catchphrase'
+import { publicQuestion } from '../context/audienceView'
 
 interface QuizProps {
   onFinish: () => void
+  showScoreboard: boolean
+  setShowScoreboard: Dispatch<SetStateAction<boolean>>
+  isPresenting: boolean
+  onPresent: () => void
 }
 
-export default function Quiz({ onFinish }: QuizProps) {
+export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPresenting, onPresent }: QuizProps) {
   const { state, dispatch, currentCategory, currentQuestion, totalQuestions, currentQuestionNumber, currentClue, currentClueIndex } = useQuiz()
   const { state: scoreState, toggleQuestionAward, setQuestionWinner, getQuestionAwards } = useScore()
-  const [showScoreboard, setShowScoreboard] = useState(false)
 
   useEffect(() => {
     if (state.status === 'setup') {
@@ -94,7 +98,7 @@ export default function Quiz({ onFinish }: QuizProps) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [state.isAnswerRevealed, state.showingSectionIntro, catchphraseId, isZoom, nextZoomStep, showScoreboard, dispatch])
+  }, [state.isAnswerRevealed, state.showingSectionIntro, catchphraseId, isZoom, nextZoomStep, showScoreboard, setShowScoreboard, dispatch])
 
   const handleTogglePoints = (teamId: string) => {
     if (currentCategory && currentQuestion) {
@@ -130,7 +134,8 @@ export default function Quiz({ onFinish }: QuizProps) {
             key={`section-${currentCategory.id}`}
             category={currentCategory}
             onStart={() => dispatch({ type: 'DISMISS_SECTION_INTRO' })}
-            onShowScoreboard={() => setShowScoreboard(true)}
+            onShowScoreboard={() => setShowScoreboard((prev) => !prev)}
+            isScoreboardOnTv={isPresenting && showScoreboard}
             onPrevious={() => dispatch({ type: 'PREVIOUS_QUESTION' })}
             canGoPrevious={state.currentCategoryIndex > 0}
           />
@@ -138,7 +143,7 @@ export default function Quiz({ onFinish }: QuizProps) {
 
         {/* Scoreboard Overlay */}
         <AnimatePresence>
-          {showScoreboard && (
+          {showScoreboard && !isPresenting && (
             <Scoreboard onClose={() => setShowScoreboard(false)} />
           )}
         </AnimatePresence>
@@ -149,6 +154,9 @@ export default function Quiz({ onFinish }: QuizProps) {
   if (!currentQuestion) {
     return null
   }
+
+  const isRevealed = currentClue?.finished ?? state.isAnswerRevealed
+  const shownQuestion = isPresenting ? publicQuestion(currentQuestion, isRevealed) : currentQuestion
 
   return (
     <div className="min-h-screen flex flex-col pb-32">
@@ -165,11 +173,20 @@ export default function Quiz({ onFinish }: QuizProps) {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            {!isPresenting && (
+              <button
+                onClick={onPresent}
+                className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors"
+              >
+                Present on second screen
+              </button>
+            )}
             <button
               onClick={() => setShowScoreboard((prev) => !prev)}
               className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors"
             >
-              Scoreboard (S)
+              {isPresenting && (showScoreboard ? 'Hide ' : 'Show ')}
+              {isPresenting ? 'scoreboard on TV' : 'Scoreboard'} (S)
             </button>
             <div
               className="w-3 h-3 rounded-full"
@@ -182,27 +199,30 @@ export default function Quiz({ onFinish }: QuizProps) {
       {/* Main Content */}
       <main className={`flex-1 flex items-center justify-center ${currentClue ? 'p-4' : 'p-8'}`}>
         <div className={`w-full ${currentClue ? 'max-w-[110rem]' : 'max-w-5xl'}`}>
-          <AnimatePresence mode="wait">
-            {currentQuestion.type === 'catchphrase' && currentClue ? (
-              <CatchphraseCard
-                key={currentQuestion.id}
-                question={currentQuestion}
-                clue={currentClue}
-                teams={scoreState.teams}
-                startingTeamIndex={currentClueIndex}
-                winnerTeamId={questionAwards[0]?.teamId ?? null}
-                onAction={updateClue}
-                onSetWinner={setClueWinner}
-              />
-            ) : (
-              <QuestionCard
-                key={currentQuestion.id}
-                question={currentQuestion}
-                isAnswerRevealed={state.isAnswerRevealed}
-                categoryColor={currentCategory.color}
-              />
-            )}
-          </AnimatePresence>
+          <div style={{ zoom: isPresenting ? (currentClue ? 0.75 : 0.6) : undefined }}>
+            <AnimatePresence mode="wait">
+              {shownQuestion.type === 'catchphrase' && currentClue ? (
+                <CatchphraseCard
+                  key={shownQuestion.id}
+                  question={shownQuestion}
+                  clue={currentClue}
+                  teams={scoreState.teams}
+                  startingTeamIndex={currentClueIndex}
+                  winnerTeamId={questionAwards[0]?.teamId ?? null}
+                  onAction={updateClue}
+                  onSetWinner={setClueWinner}
+                />
+              ) : (
+                <QuestionCard
+                  key={shownQuestion.id}
+                  question={shownQuestion}
+                  isAnswerRevealed={state.isAnswerRevealed}
+                  categoryColor={currentCategory.color}
+                  isWide={isPresenting}
+                />
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Inline Team Scoring */}
           {!currentClue && state.isAnswerRevealed && scoreState.teams.length > 0 && (
@@ -269,7 +289,7 @@ export default function Quiz({ onFinish }: QuizProps) {
 
       {/* Scoreboard Overlay */}
       <AnimatePresence>
-        {showScoreboard && (
+        {showScoreboard && !isPresenting && (
           <Scoreboard onClose={() => setShowScoreboard(false)} />
         )}
       </AnimatePresence>

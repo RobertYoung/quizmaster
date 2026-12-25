@@ -1,15 +1,16 @@
 import { motion } from 'framer-motion'
-import { CategoryWithQuestions } from '../../types'
+import { Category } from '../../types'
 
 interface SectionIntroProps {
-  category: CategoryWithQuestions
-  onStart: () => void
-  onShowScoreboard: () => void
+  category: Category
+  onStart?: () => void
+  onShowScoreboard?: () => void
+  isScoreboardOnTv?: boolean
   onPrevious?: () => void
   canGoPrevious?: boolean
 }
 
-export default function SectionIntro({ category, onStart, onShowScoreboard, onPrevious, canGoPrevious = false }: SectionIntroProps) {
+export default function SectionIntro({ category, onStart, onShowScoreboard, isScoreboardOnTv = false, onPrevious, canGoPrevious = false }: SectionIntroProps) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
@@ -78,49 +79,53 @@ export default function SectionIntro({ category, onStart, onShowScoreboard, onPr
         {category.questionCount} questions
       </motion.p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
-        className="flex flex-wrap justify-center gap-4"
-      >
-        {canGoPrevious && onPrevious && (
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={onPrevious}
-            className="px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
+      {onStart && (
+        <>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            className="flex flex-wrap justify-center gap-4"
           >
-            ← Previous
-          </motion.button>
-        )}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={onShowScoreboard}
-          className="px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
-        >
-          Leaderboard (S)
-        </motion.button>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={onStart}
-          className="px-8 py-4 text-xl font-semibold text-white rounded-xl transition-colors"
-          style={{ backgroundColor: category.color }}
-        >
-          Start Section
-        </motion.button>
-      </motion.div>
+            {canGoPrevious && onPrevious && (
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={onPrevious}
+                className="px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
+              >
+                ← Previous
+              </motion.button>
+            )}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onShowScoreboard}
+              className="px-8 py-4 text-xl font-semibold text-white rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors"
+            >
+              {isScoreboardOnTv ? 'Hide leaderboard' : 'Leaderboard'} (S)
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onStart}
+              className="px-8 py-4 text-xl font-semibold text-white rounded-xl transition-colors"
+              style={{ backgroundColor: category.color }}
+            >
+              Start Section
+            </motion.button>
+          </motion.div>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-        className="text-slate-500 text-sm mt-6"
-      >
-        Press Space or Enter to continue{canGoPrevious ? ' • ← to go back' : ''}
-      </motion.p>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+            className="text-slate-500 text-sm mt-6"
+          >
+            Press Space or Enter to continue{canGoPrevious ? ' • ← to go back' : ''}
+          </motion.p>
+        </>
+      )}
     </motion.div>
   )
 }

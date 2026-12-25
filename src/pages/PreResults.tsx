@@ -1,21 +1,16 @@
 import { useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
-import { useQuiz } from '../context/QuizContext'
-import { useScore } from '../context/ScoreContext'
 
 interface PreResultsProps {
-  onRevealResults: () => void
+  totalQuestions: number
+  teamCount: number
+  onRevealResults?: () => void
 }
 
-export default function PreResults({ onRevealResults }: PreResultsProps) {
-  const { state } = useQuiz()
-  const { getLeaderboard } = useScore()
-  const leaderboard = getLeaderboard()
-  const totalQuestions = state.categories.reduce((sum, cat) => sum + cat.questions.length, 0)
-
+export default function PreResults({ totalQuestions, teamCount, onRevealResults }: PreResultsProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (onRevealResults && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault()
         onRevealResults()
       }
@@ -69,30 +64,34 @@ export default function PreResults({ onRevealResults }: PreResultsProps) {
           transition={{ delay: 0.5 }}
           className="text-slate-300 text-xl md:text-2xl max-w-2xl mb-8"
         >
-          {totalQuestions} questions answered by {leaderboard.length} team
-          {leaderboard.length !== 1 ? 's' : ''}
+          {totalQuestions} questions answered by {teamCount} team
+          {teamCount !== 1 ? 's' : ''}
         </motion.p>
 
-        <motion.button
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={onRevealResults}
-          className="bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-4 px-12 rounded-xl shadow-lg transition-colors"
-        >
-          Reveal Scores
-        </motion.button>
+        {onRevealResults && (
+          <>
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onRevealResults}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-4 px-12 rounded-xl shadow-lg transition-colors"
+            >
+              Reveal Scores
+            </motion.button>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="text-slate-500 text-sm mt-6"
-        >
-          Press Space or Enter to reveal scores
-        </motion.p>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1 }}
+              className="text-slate-500 text-sm mt-6"
+            >
+              Press Space or Enter to reveal scores
+            </motion.p>
+          </>
+        )}
       </motion.div>
     </div>
   )

@@ -1,18 +1,14 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { useScore } from '../context/ScoreContext'
-import { useQuiz } from '../context/QuizContext'
+import { LeaderboardEntry } from '../types'
 
 interface ResultsProps {
-  onRestart: () => void
+  leaderboard: LeaderboardEntry[]
+  onRestart?: () => void
 }
 
-export default function Results({ onRestart }: ResultsProps) {
-  const { getLeaderboard } = useScore()
-  const { dispatch } = useQuiz()
-  const leaderboard = getLeaderboard()
-
+export default function Results({ leaderboard, onRestart }: ResultsProps) {
   useEffect(() => {
     // Fire confetti from both sides
     const duration = 3000
@@ -43,11 +39,6 @@ export default function Results({ onRestart }: ResultsProps) {
 
     frame()
   }, [])
-
-  const handleRestart = () => {
-    dispatch({ type: 'RESET_QUIZ' })
-    onRestart()
-  }
 
   const winner = leaderboard[0]
 
@@ -109,14 +100,16 @@ export default function Results({ onRestart }: ResultsProps) {
           </div>
         </div>
 
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleRestart}
-          className="bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-4 px-12 rounded-xl shadow-lg transition-colors"
-        >
-          Play Again
-        </motion.button>
+        {onRestart && (
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onRestart}
+            className="bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-4 px-12 rounded-xl shadow-lg transition-colors"
+          >
+            Play Again
+          </motion.button>
+        )}
       </motion.div>
     </div>
   )
