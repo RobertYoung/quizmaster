@@ -33,6 +33,7 @@ export interface PictureQuestion extends BaseQuestion {
 export interface CatchphraseQuestion extends BaseQuestion {
   type: 'catchphrase'
   imageUrl: string
+  hideQuestion?: boolean
   acceptableAnswers?: string[]
   zoom?: {
     focusX: number

@@ -91,7 +91,9 @@ function Notes({ page }: { page: Page }) {
     <>
       {isPlaying && (
         <Section title={state.showingSectionIntro ? 'After this intro' : 'Private answer'}>
-          {state.showingSectionIntro && <p className="mb-2 font-medium">{currentQuestion.questionText}</p>}
+          {(state.showingSectionIntro || (currentQuestion.type === 'catchphrase' && currentQuestion.hideQuestion)) && (
+            <p className="mb-2 font-medium">{currentQuestion.questionText}</p>
+          )}
           <AnswerNotes question={currentQuestion} />
         </Section>
       )}

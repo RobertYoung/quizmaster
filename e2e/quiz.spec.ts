@@ -149,12 +149,12 @@ test.describe("Quizmaster App", () => {
         const { currentCategoryIndex, currentQuestionIndex, showingSectionIntro } = JSON.parse(localStorage.getItem("quizmaster-quiz-state")!);
         return [currentCategoryIndex, showingSectionIntro ? "intro" : currentQuestionIndex];
       });
-    const last = 7;
+    const last = 4;
     const press = async (key: string, expected: (string | number)[]) => {
       await page.keyboard.press(key);
       await expect.poll(position).toEqual(expected);
     };
-    await expect(page.getByText("Question 18 of 72")).toBeVisible();
+    await expect(page.getByText("Question 12 of 58")).toBeVisible();
     await press("ArrowLeft", [2, 0]);
     await press("ArrowLeft", [2, "intro"]);
     await press("ArrowLeft", [1, last]);
@@ -169,6 +169,29 @@ test.describe("Quizmaster App", () => {
     await press("ArrowLeft", [0, last]);
     for (let i = last; i > 0; i--) await press("ArrowLeft", [0, i - 1]);
     await press("ArrowLeft", [0, 0]);
+  });
+
+  test("a bonus round question is worth 20 points", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const team = { id: "team-0", name: "Reds", color: "#ef4444" };
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem(
+        "quizmaster-score-state",
+        JSON.stringify({ teams: [team], scores: { [team.id]: { teamId: team.id, categoryScores: {}, totalScore: 0 } }, questionAwards: {} })
+      );
+      localStorage.setItem(
+        "quizmaster-quiz-state",
+        JSON.stringify({ status: "playing", questionSetId: "end-of-year-2026", currentCategoryIndex: 8, currentQuestionIndex: 0 })
+      );
+    });
+    await page.reload();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Award 20 points:")).toBeVisible();
+    await page.getByRole("button", { name: "Reds" }).click();
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("quizmaster-score-state")!).scores["team-0"].totalScore))
+      .toBe(20);
   });
 
   test("teams level on points share a rank and the win", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 
-const FINALE = 8;
+const FINALE = 10;
 const NEWS = 0;
 const SPORT = 1;
 const MUSIC = 2;
@@ -69,7 +69,7 @@ test.describe("Catchphrase round", () => {
     await page.goto("/");
     await expect(page.getByText("2 categories, 5 questions")).toBeVisible();
     await page.locator("button").filter({ hasText: "Example Quiz" }).first().click();
-    await expect(page.getByText("9 categories", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("11 categories", { exact: true })).toHaveCount(1);
 
     await openRound(page, ["Reds"]);
     await page.keyboard.press("ArrowLeft");
@@ -89,7 +89,7 @@ test.describe("Catchphrase round", () => {
 
     await page.getByRole("button", { name: "Finish unanswered" }).click();
     await next(page).click();
-    await expect(page.getByRole("heading", { name: "Which 2026 tournament is this?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expectCovered(page);
     await expect(turn(page)).toHaveText("Greens");
     await tile(page, 5).click();
@@ -212,7 +212,7 @@ test.describe("Catchphrase round", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
 
-    await expect(page.getByText("Question 65 of 72")).toBeVisible();
+    await expect(page.getByText("Question 51 of 58")).toBeVisible();
     await expectCovered(page);
     await expect(page.getByText("Pigs in blankets")).toHaveCount(0);
   });
@@ -309,8 +309,8 @@ test.describe("Catchphrase round", () => {
   });
 
   test("a zoom clue starts concealed and zooms out in nine steps worth 10 down to 2", async ({ page }) => {
-    await openRound(page, ["Reds", "Blues"], 3, NEWS);
-    await expect(page.getByRole("heading", { name: "Which animal’s year began at Chinese New Year in 2026?" })).toBeVisible();
+    await openRound(page, ["Reds", "Blues"], 2, NEWS);
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expect(closeUp(page)).toHaveCSS("opacity", "1");
     await expect(stop(page, "Reds")).toBeDisabled();
     await expect(page.getByText(/zoom out from a close-up/)).toBeVisible();
@@ -365,14 +365,14 @@ test.describe("Catchphrase round", () => {
   });
 
   test("mixed categories move between ordinary, zoom and tile questions", async ({ page }) => {
-    await openRound(page, ["Reds", "Blues", "Greens"], 1, MUSIC);
+    await openRound(page, ["Reds", "Blues", "Greens"], 0, MUSIC);
     await expect(page.getByRole("button", { name: /Reveal Answer/ })).toBeVisible();
     await page.keyboard.press("Space");
     await expect(page.getByText("Award 10 points:")).toBeVisible();
     await page.getByRole("button", { name: "Reds" }).click();
     await page.keyboard.press("ArrowRight");
 
-    await expect(page.getByRole("heading", { name: "Which Spice Girl is this?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expectCovered(page);
     await expect(turn(page)).toHaveText("Greens");
     await tile(page, 1).click();
@@ -396,7 +396,7 @@ test.describe("Catchphrase round", () => {
       "spice-girl",
       "sandwich-filling",
       "gloomy-animal",
-      "crowned-peak",
+      "tea-set",
       "snowman-song",
       ...Array.from({ length: 8 }, (_, i) => `catchphrase-${i + 1}`),
     ];

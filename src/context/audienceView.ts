@@ -1,6 +1,6 @@
 import type { JoinDetails } from '../components/room/JoinPanel'
 import { Category, LeaderboardEntry, Question, Team } from '../types'
-import { CatchphraseClue } from './catchphrase'
+import { CatchphraseClue, shownQuestionText } from './catchphrase'
 
 export interface QuestionView {
   screen: 'question'
@@ -24,12 +24,12 @@ export type AudienceView =
 
 // Copies named fields rather than removing private ones, so a new question field stays off the TV until it is added here.
 export function publicQuestion(question: Question, isRevealed: boolean): Question {
-  const { id, categoryId, questionNumber, questionText, points } = question
+  const { id, categoryId, questionNumber, points } = question
   const shared = {
     id,
     categoryId,
     questionNumber,
-    questionText,
+    questionText: shownQuestionText(question, isRevealed),
     points,
     answer: isRevealed ? question.answer : '',
     funFact: isRevealed ? question.funFact : undefined,

@@ -1,3 +1,5 @@
+import { Question } from '../types'
+
 export interface CatchphraseClue {
   openedTiles: number[]
   guessingTeamId: string | null
@@ -63,4 +65,10 @@ export function catchphraseReducer(clue: CatchphraseClue, action: CatchphraseAct
     case 'FINISH':
       return isGuessing ? clue : { ...clue, finished: true }
   }
+}
+
+export const HIDDEN_QUESTION = 'Say what you see'
+
+export function shownQuestionText(question: Question, isRevealed: boolean): string {
+  return question.type === 'catchphrase' && question.hideQuestion && !isRevealed ? HIDDEN_QUESTION : question.questionText
 }

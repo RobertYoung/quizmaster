@@ -7,7 +7,7 @@ const SETS = {
 };
 const NEWS = 0;
 const FAMILY = 7;
-const FINALE = 8;
+const FINALE = 10;
 
 interface Seed {
   set?: string;
@@ -232,7 +232,7 @@ test.describe("Presenter mode", () => {
   });
 
   test("zoom steps match on both screens", async ({ page }) => {
-    await seedQuiz(page, { set: SETS.y2026, category: NEWS, question: 3 });
+    await seedQuiz(page, { set: SETS.y2026, category: NEWS, question: 2 });
     const tv = await present(page);
     const transform = (target: Page) => target.getByTestId("catchphrase-board").locator("img").evaluate((img) => img.style.transform);
 

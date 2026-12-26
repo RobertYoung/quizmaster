@@ -1,6 +1,6 @@
 import { motion, MotionConfig } from 'framer-motion'
 import { CatchphraseQuestion, Team } from '../../types'
-import { CatchphraseAction, CatchphraseClue, cluePoints, TILES, zoomScale } from '../../context/catchphrase'
+import { CatchphraseAction, CatchphraseClue, cluePoints, shownQuestionText, TILES, zoomScale } from '../../context/catchphrase'
 
 const EVERYONE: Team = { id: '', name: 'Everyone', color: '#f59e0b' }
 
@@ -59,7 +59,7 @@ export default function CatchphraseCard({
         exit={{ opacity: 0, y: -20 }}
         transition={{ duration: 0.3 }}
       >
-        <h2 className="text-question font-bold text-white leading-tight text-center mb-4">{question.questionText}</h2>
+        <h2 className="text-question font-bold text-white leading-tight text-center mb-4">{shownQuestionText(question, clue.finished)}</h2>
 
         <div className="flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-8">
           <div
