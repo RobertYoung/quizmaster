@@ -149,25 +149,26 @@ test.describe("Quizmaster App", () => {
         const { currentCategoryIndex, currentQuestionIndex, showingSectionIntro } = JSON.parse(localStorage.getItem("quizmaster-quiz-state")!);
         return [currentCategoryIndex, showingSectionIntro ? "intro" : currentQuestionIndex];
       });
-    const last = 4;
+    const lastOfSport = 3;
+    const lastOfNews = 5;
     const press = async (key: string, expected: (string | number)[]) => {
       await page.keyboard.press(key);
       await expect.poll(position).toEqual(expected);
     };
-    await expect(page.getByText("Question 12 of 58")).toBeVisible();
+    await expect(page.getByText("Question 12 of 57")).toBeVisible();
     await press("ArrowLeft", [2, 0]);
     await press("ArrowLeft", [2, "intro"]);
-    await press("ArrowLeft", [1, last]);
+    await press("ArrowLeft", [1, lastOfSport]);
     await press("ArrowRight", [2, "intro"]);
     await press("Enter", [2, 0]);
     await page.getByRole("button", { name: /Previous/ }).click();
     await expect(page.getByText("Coming Up")).toBeVisible();
     await page.getByRole("button", { name: /Previous/ }).click();
-    await expect.poll(position).toEqual([1, last]);
-    for (let i = last; i > 0; i--) await press("ArrowLeft", [1, i - 1]);
+    await expect.poll(position).toEqual([1, lastOfSport]);
+    for (let i = lastOfSport; i > 0; i--) await press("ArrowLeft", [1, i - 1]);
     await press("ArrowLeft", [1, "intro"]);
-    await press("ArrowLeft", [0, last]);
-    for (let i = last; i > 0; i--) await press("ArrowLeft", [0, i - 1]);
+    await press("ArrowLeft", [0, lastOfNews]);
+    for (let i = lastOfNews; i > 0; i--) await press("ArrowLeft", [0, i - 1]);
     await press("ArrowLeft", [0, 0]);
   });
 

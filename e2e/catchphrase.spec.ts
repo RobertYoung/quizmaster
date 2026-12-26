@@ -212,7 +212,7 @@ test.describe("Catchphrase round", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
 
-    await expect(page.getByText("Question 51 of 58")).toBeVisible();
+    await expect(page.getByText("Question 50 of 57")).toBeVisible();
     await expectCovered(page);
     await expect(page.getByText("Pigs in blankets")).toHaveCount(0);
   });
@@ -336,9 +336,9 @@ test.describe("Catchphrase round", () => {
 
   test("a zoom clue locks on stop, blocks a wrong team and shows the whole picture when won", async ({ page }) => {
     await openRound(page, ["Reds", "Blues"], 0, SPORT);
-    await expect(turn(page)).toHaveText("Blues");
-    await page.keyboard.press("z");
     await expect(turn(page)).toHaveText("Reds");
+    await page.keyboard.press("z");
+    await expect(turn(page)).toHaveText("Blues");
     await stop(page, "Reds").click();
     await expect(zoomOut(page)).toHaveCount(0);
     await page.keyboard.press("z");
@@ -374,7 +374,7 @@ test.describe("Catchphrase round", () => {
 
     await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expectCovered(page);
-    await expect(turn(page)).toHaveText("Greens");
+    await expect(turn(page)).toHaveText("Reds");
     await tile(page, 1).click();
     await tile(page, 2).click();
     await stop(page, "Blues").click();
@@ -394,11 +394,11 @@ test.describe("Catchphrase round", () => {
       "year-animal",
       "masked-sport",
       "spice-girl",
-      "sandwich-filling",
+      "winter-scene",
       "gloomy-animal",
       "tea-set",
       "snowman-song",
-      ...Array.from({ length: 8 }, (_, i) => `catchphrase-${i + 1}`),
+      ...[1, 2, 3, 4, 5, 6, 8, 9].map((n) => `catchphrase-${n}`),
     ];
     for (const name of names) {
       const response = await page.request.get(`/images/quiz/2026/${name}.webp`);

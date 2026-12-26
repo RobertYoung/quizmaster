@@ -13,7 +13,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Headlines from Britain and around the world",
       icon: "📰",
       color: "#dc2626",
-      questionCount: 5,
+      questionCount: 6,
       questions: [
         {
           id: "news-2026-1",
@@ -58,10 +58,11 @@ export const endOfYear2026: QuestionSet = {
             focusY: 14,
             startScale: 6
           },
-          answer: "Horse",
+          answer: "Year of the Horse",
           acceptableAnswers: [
-            "Year of the Horse",
-            "The horse",
+            "The Year of the Horse",
+            "Horse",
+            "The Horse",
             "A horse"
           ],
           funFact: "The Year of the Horse began in February 2026.",
@@ -69,9 +70,33 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.london.gov.uk/events/lunar-new-year-festival-spring-2026"
         },
         {
-          id: "news-2026-5",
+          id: "news-2026-9",
           categoryId: "news-2026",
           questionNumber: 4,
+          type: "catchphrase",
+          hideQuestion: true,
+          questionText: "What happened in the sky on 12 August 2026?",
+          imageUrl: "/images/quiz/2026/catchphrase-5.webp",
+          zoom: {
+            focusX: 88,
+            focusY: 89,
+            startScale: 6
+          },
+          answer: "A total solar eclipse",
+          acceptableAnswers: [
+            "Solar eclipse",
+            "Total solar eclipse",
+            "Total eclipse",
+            "Eclipse"
+          ],
+          funFact: "The Moon hid the Sun completely along the path of totality.",
+          points: 10,
+          sourceUrl: "https://science.nasa.gov/eclipses/future-eclipses/total-solar-eclipse-on-august-12-2026/"
+        },
+        {
+          id: "news-2026-5",
+          categoryId: "news-2026",
+          questionNumber: 5,
           type: "text",
           questionText: "In which city did the Sagrada Família reach its full height in February?",
           answer: "Barcelona",
@@ -81,7 +106,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "news-2026-7",
           categoryId: "news-2026",
-          questionNumber: 5,
+          questionNumber: 6,
           type: "text",
           questionText: "Who won the London Marathon in April in a time of 1:59:30?",
           answer: "Sabastian Sawe",
@@ -101,7 +126,7 @@ export const endOfYear2026: QuestionSet = {
       description: "From the World Cup to the Winter Olympics",
       icon: "🏆",
       color: "#15803d",
-      questionCount: 5,
+      questionCount: 4,
       questions: [
         {
           id: "sport-2026-1",
@@ -122,19 +147,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Badminton"
         },
         {
-          id: "sport-2026-2",
-          categoryId: "sport-2026",
-          questionNumber: 2,
-          type: "text",
-          questionText: "Which country won the men’s football World Cup in July 2026?",
-          answer: "Spain",
-          points: 10,
-          sourceUrl: "https://inside.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey"
-        },
-        {
           id: "sport-2026-3",
           categoryId: "sport-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "text",
           questionText: "Which Scottish city hosted the Commonwealth Games in the summer of 2026?",
           answer: "Glasgow",
@@ -144,7 +159,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "sport-2026-4",
           categoryId: "sport-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "text",
           questionText: "In which sport did Matt Weston win two gold medals for Team GB at the 2026 Winter Olympics?",
           answer: "Skeleton",
@@ -161,7 +176,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "sport-2026-7",
           categoryId: "sport-2026",
-          questionNumber: 5,
+          questionNumber: 4,
           type: "multiple-choice",
           questionText: "Who scored the only goal of the 2026 men’s World Cup final?",
           options: [
@@ -235,19 +250,14 @@ export const endOfYear2026: QuestionSet = {
           questionNumber: 1,
           type: "catchphrase",
           hideQuestion: true,
-          questionText: "Which sandwich filling does Paddington Bear love?",
-          imageUrl: "/images/quiz/2026/sandwich-filling.webp",
-          answer: "Marmalade",
+          questionText: "Which Christmas film is this?",
+          imageUrl: "/images/quiz/2026/winter-scene.webp",
+          answer: "Home Alone",
           acceptableAnswers: [
-            "Orange marmalade",
-            "Marmalade sandwich",
-            "Marmalade sandwiches",
-            "Paddington",
-            "Paddington Bear"
+            "Home Alone 1"
           ],
-          funFact: "Paddington keeps a marmalade sandwich under his hat.",
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Paddington_Bear"
+          funFact: "One little house, home and all alone.",
+          points: 10
         },
         {
           id: "screen-2026-2",
@@ -413,7 +423,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Places and people through the centuries",
       icon: "🌍",
       color: "#b45309",
-      questionCount: 5,
+      questionCount: 4,
       questions: [
         {
           id: "history-2026-1",
@@ -439,32 +449,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.nbcnewyork.com/250-america-anniversary/america250-everything-you-need-to-know-about-our-nations-big-birthday-celebration/6409161/"
         },
         {
-          id: "history-2026-2",
-          categoryId: "history-2026",
-          questionNumber: 2,
-          type: "catchphrase",
-          hideQuestion: true,
-          questionText: "Which famous landmark is this?",
-          imageUrl: "/images/quiz/2026/tea-set.webp",
-          zoom: {
-            focusX: 11,
-            focusY: 77,
-            startScale: 8
-          },
-          answer: "The Great Wall of China",
-          acceptableAnswers: [
-            "Great Wall of China",
-            "Great Wall",
-            "Wall of China"
-          ],
-          funFact: "This great wall is made of china, the crockery, while the real one was built from the 3rd century BC to the 17th century AD and runs for more than 20,000 kilometres in total.",
-          points: 10,
-          sourceUrl: "https://whc.unesco.org/en/list/438"
-        },
-        {
           id: "history-2026-3",
           categoryId: "history-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "multiple-choice",
           questionText: "In which year did the Great Fire of London break out?",
           options: [
@@ -481,7 +468,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "history-2026-5",
           categoryId: "history-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "text",
           questionText: "Which American highway, nicknamed the Mother Road, turned 100 in 2026?",
           answer: "Route 66",
@@ -499,7 +486,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "history-2026-7",
           categoryId: "history-2026",
-          questionNumber: 5,
+          questionNumber: 4,
           type: "text",
           questionText: "Which independent kingdom is completely surrounded by South Africa?",
           answer: "Lesotho",
@@ -906,18 +893,17 @@ export const endOfYear2026: QuestionSet = {
           questionNumber: 5,
           type: "catchphrase",
           hideQuestion: true,
-          questionText: "What happened in the sky on 12 August 2026?",
-          imageUrl: "/images/quiz/2026/catchphrase-5.webp",
-          answer: "A total solar eclipse",
+          questionText: "Which famous landmark is this?",
+          imageUrl: "/images/quiz/2026/tea-set.webp",
+          answer: "The Great Wall of China",
           acceptableAnswers: [
-            "Solar eclipse",
-            "Total solar eclipse",
-            "Total eclipse",
-            "Eclipse"
+            "Great Wall of China",
+            "Great Wall",
+            "Wall of China"
           ],
-          funFact: "The Moon hid the Sun completely along the path of totality.",
+          funFact: "This great wall is made of china, the crockery, while the real one was built from the 3rd century BC to the 17th century AD and runs for more than 20,000 kilometres in total.",
           points: 10,
-          sourceUrl: "https://science.nasa.gov/eclipses/future-eclipses/total-solar-eclipse-on-august-12-2026/"
+          sourceUrl: "https://whc.unesco.org/en/list/438"
         },
         {
           id: "catchphrase-2026-6",
@@ -940,18 +926,15 @@ export const endOfYear2026: QuestionSet = {
           questionNumber: 7,
           type: "catchphrase",
           hideQuestion: true,
-          questionText: "Which children’s book turned 100 in 2026?",
-          imageUrl: "/images/quiz/2026/catchphrase-7.webp",
-          answer: "Winnie-the-Pooh",
+          questionText: "Which lazy so-and-so is this?",
+          imageUrl: "/images/quiz/2026/catchphrase-9.webp",
+          answer: "Couch potato",
           acceptableAnswers: [
-            "Winnie the Pooh",
-            "Pooh",
-            "Pooh Bear",
-            "Hundred Acre Wood"
+            "A couch potato",
+            "Couch potatoes"
           ],
-          funFact: "The honey is a clue to A. A. Milne’s 1926 book.",
-          points: 10,
-          sourceUrl: "https://www.royalmint.com/shop/limited-editions/winnie-the-pooh/kindness/"
+          funFact: "A potato, on a couch.",
+          points: 10
         },
         {
           id: "catchphrase-2026-8",
