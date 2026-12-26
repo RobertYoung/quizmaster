@@ -1,5 +1,7 @@
 import { test as base, expect, devices, Browser, BrowserContext, Page } from "@playwright/test";
 import jsQR from "jsqr";
+import { publicQuestion } from "../src/context/audienceView";
+import { HIDDEN_QUESTION, shownQuestionText } from "../src/context/catchphrase";
 import { questionSets } from "../src/data/questions/registry";
 import { startService, Service } from "../server/testService";
 
@@ -855,6 +857,50 @@ test.describe("Team phones", () => {
     expect(await readScores(page)).toEqual({ Reds: 10, Blues: 0 });
   });
 
+  test("a 2026 picture clue keeps its question from the TV and phones until it is finished", async ({ page, service, openPhone }) => {
+    const sets = questionSets.map((set) => ({ id: set.id, questions: set.categories.flatMap((category) => category.questions) }));
+    const clues = sets.find((set) => set.id === Y2026)!.questions.filter((question) => question.type === "catchphrase");
+    expect(clues).toHaveLength(15);
+    for (const clue of clues) {
+      expect(JSON.stringify(publicQuestion(clue, false))).not.toContain(clue.questionText);
+      expect(publicQuestion(clue, false).questionText).toBe(HIDDEN_QUESTION);
+      expect(publicQuestion(clue, true).questionText).toBe(clue.questionText);
+      expect(publicQuestion({ ...clue, hideQuestion: undefined }, false).questionText).toBe(clue.questionText);
+    }
+    for (const question of sets.filter((set) => set.id !== Y2026).flatMap((set) => set.questions)) {
+      expect(publicQuestion(question, false).questionText).toBe(question.questionText);
+    }
+
+    const [clue] = clues.filter((question) => question.categoryId === "catchphrase-2026");
+    await seedQuiz(page, service, { set: Y2026, category: FINALE });
+    const tv = await present(page);
+    const link = await openRoom(page);
+    const phone = await openPhone();
+    const received: string[] = [];
+    phone.on("response", async (response) => {
+      if (response.url().includes("/state")) received.push(await response.text().catch(() => ""));
+    });
+    await phone.goto(link);
+    await joinTeam(phone, "Reds");
+
+    await button(page, "Tile 1").click();
+    await expect(buzzer(phone)).toBeEnabled();
+    for (const screen of [page, tv, phone]) {
+      await expect(screen.getByRole("heading", { name: HIDDEN_QUESTION, exact: true })).toBeVisible();
+      expect(await screen.content()).not.toContain(clue.questionText);
+      expect(await screen.title()).not.toContain(clue.questionText);
+    }
+    expect(received.join("\n")).not.toContain(clue.questionText);
+
+    await button(page, "Show private notes").click();
+    await expect(page.getByRole("complementary", { name: "Private notes" })).toContainText(clue.questionText);
+    expect(await tv.content()).not.toContain(clue.questionText);
+
+    await button(page, "Finish unanswered").click();
+    await expect(page.getByRole("heading", { name: clue.questionText, exact: true })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: clue.questionText, exact: true })).toBeVisible();
+  });
+
   for (const set of questionSets) {
     test(`phones follow ${set.name} without hearing an answer early`, async ({ page, service, openPhone }) => {
       test.setTimeout(90_000);
@@ -876,10 +922,13 @@ test.describe("Team phones", () => {
           await page.keyboard.press("Enter");
         }
         for (const question of category.questions) {
-          await expect(phone.getByRole("heading", { name: question.questionText, exact: true })).toBeVisible();
           await expect(page.getByText(`Question ${++questionNumber} of`)).toBeVisible();
+          await expect(phone.getByText(`question ${questionNumber} of`)).toBeVisible();
+          const prompt = shownQuestionText(question, false);
+          await expect(phone.getByRole("heading", { name: prompt, exact: true })).toBeVisible();
           const html = await phone.content();
           expect(html).not.toContain("images/");
+          if (prompt !== question.questionText) expect(received.join("\n")).not.toContain(question.questionText);
           if (question.type === "multiple-choice") {
             await expect(phone.locator(".option")).toHaveCount(question.options.length);
           } else if (!question.questionText.toLowerCase().includes(question.answer.toLowerCase())) {

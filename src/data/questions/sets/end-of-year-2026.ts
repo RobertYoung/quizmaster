@@ -64,6 +64,7 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "news-2026",
           questionNumber: 4,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which animal’s year began at Chinese New Year in 2026?",
           imageUrl: "/images/quiz/2026/year-animal.webp",
           zoom: {
@@ -72,6 +73,11 @@ export const endOfYear2026: QuestionSet = {
             startScale: 6
           },
           answer: "Horse",
+          acceptableAnswers: [
+            "Year of the Horse",
+            "The horse",
+            "A horse"
+          ],
           funFact: "The Year of the Horse began in February 2026.",
           points: 10,
           sourceUrl: "https://www.london.gov.uk/events/lunar-new-year-festival-spring-2026"
@@ -149,6 +155,7 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "sport-2026",
           questionNumber: 1,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which sport is this masked villain playing?",
           imageUrl: "/images/quiz/2026/masked-sport.webp",
           zoom: {
@@ -230,14 +237,16 @@ export const endOfYear2026: QuestionSet = {
           id: "sport-2026-7",
           categoryId: "sport-2026",
           questionNumber: 7,
-          type: "text",
+          type: "multiple-choice",
           questionText: "Who scored the only goal of the 2026 men’s World Cup final?",
-          answer: "Ferran Torres",
-          acceptableAnswers: [
-            "Torres",
-            "Ferran Torres García",
-            "Ferran Torres Garcia"
+          options: [
+            "Lamine Yamal",
+            "Ferran Torres",
+            "Mikel Oyarzabal",
+            "Nico Williams"
           ],
+          correctOptionIndex: 1,
+          answer: "Ferran Torres",
           points: 10,
           sourceUrl: "https://inside.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey"
         },
@@ -299,11 +308,13 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "music-2026",
           questionNumber: 3,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which Spice Girl is this?",
           imageUrl: "/images/quiz/2026/spice-girl.webp",
           answer: "Posh Spice",
           acceptableAnswers: [
-            "Posh"
+            "Posh",
+            "Victoria Beckham"
           ],
           funFact: "Posh Spice was Victoria Beckham’s nickname in the group.",
           points: 10,
@@ -393,11 +404,14 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "screen-2026",
           questionNumber: 1,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which sandwich filling does Paddington Bear love?",
           imageUrl: "/images/quiz/2026/sandwich-filling.webp",
           answer: "Marmalade",
           acceptableAnswers: [
-            "Orange marmalade"
+            "Orange marmalade",
+            "Marmalade sandwich",
+            "Marmalade sandwiches"
           ],
           funFact: "Paddington keeps a marmalade sandwich under his hat.",
           points: 10,
@@ -467,8 +481,15 @@ export const endOfYear2026: QuestionSet = {
           id: "screen-2026-6",
           categoryId: "screen-2026",
           questionNumber: 6,
-          type: "text",
+          type: "multiple-choice",
           questionText: "Which film won Best Picture at the Oscars in March 2026?",
+          options: [
+            "Sinners",
+            "Hamnet",
+            "One Battle After Another",
+            "Marty Supreme"
+          ],
+          correctOptionIndex: 2,
           answer: "One Battle After Another",
           points: 10,
           sourceUrl: "https://abc7.com/post/oscars-2026-battle-another-wins-best-picture-98th-academy-awards/18719481/"
@@ -551,6 +572,7 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "nature-2026",
           questionNumber: 3,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which animal is feeling rather gloomy?",
           imageUrl: "/images/quiz/2026/gloomy-animal.webp",
           zoom: {
@@ -560,7 +582,8 @@ export const endOfYear2026: QuestionSet = {
           },
           answer: "Blue whale",
           acceptableAnswers: [
-            "The blue whale"
+            "The blue whale",
+            "A blue whale"
           ],
           funFact: "It is feeling blue! It is also the largest animal known to have lived on Earth.",
           points: 10,
@@ -681,6 +704,7 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "history-2026",
           questionNumber: 2,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which peak wears the crown for height above sea level?",
           imageUrl: "/images/quiz/2026/crowned-peak.webp",
           zoom: {
@@ -989,9 +1013,13 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "christmas-2026",
           questionNumber: 5,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which song from The Snowman is this?",
           imageUrl: "/images/quiz/2026/snowman-song.webp",
           answer: "Walking in the Air",
+          acceptableAnswers: [
+            "We’re Walking in the Air"
+          ],
           funFact: "It accompanies the flight in the 1982 animated film.",
           points: 10,
           sourceUrl: "https://en.wikipedia.org/wiki/The_Snowman_(1982_film)"
@@ -1140,9 +1168,14 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 1,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "What’s on the Christmas dinner plate?",
           imageUrl: "/images/quiz/2026/catchphrase-1.webp",
           answer: "Pigs in blankets",
+          acceptableAnswers: [
+            "Pigs in a blanket",
+            "Pigs in blanket"
+          ],
           funFact: "Three little pigs, all tucked in.",
           points: 10
         },
@@ -1151,9 +1184,16 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 2,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which 2026 tournament is this?",
           imageUrl: "/images/quiz/2026/catchphrase-2.webp",
           answer: "The FIFA World Cup",
+          acceptableAnswers: [
+            "World Cup",
+            "The World Cup",
+            "FIFA World Cup",
+            "2026 World Cup"
+          ],
           funFact: "The world in a cup, on a football pitch.",
           points: 10,
           sourceUrl: "https://www.fifa.com/en/articles/match-schedule-fixtures-results-teams-stadiums"
@@ -1163,9 +1203,14 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 3,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which Christmas decoration is this?",
           imageUrl: "/images/quiz/2026/catchphrase-3.webp",
           answer: "Fairy lights",
+          acceptableAnswers: [
+            "Fairy light",
+            "Christmas fairy lights"
+          ],
           funFact: "Each fairy is a tiny light bulb.",
           points: 10
         },
@@ -1174,9 +1219,14 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 4,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "What might you wear on Christmas Day?",
           imageUrl: "/images/quiz/2026/catchphrase-4.webp",
           answer: "Christmas jumper",
+          acceptableAnswers: [
+            "Xmas jumper",
+            "Christmas tree jumper"
+          ],
           funFact: "A Christmas tree clearing a hurdle.",
           points: 10
         },
@@ -1185,9 +1235,16 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 5,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "What happened in the sky on 12 August 2026?",
           imageUrl: "/images/quiz/2026/catchphrase-5.webp",
           answer: "A total solar eclipse",
+          acceptableAnswers: [
+            "Solar eclipse",
+            "Total solar eclipse",
+            "Total eclipse",
+            "Eclipse"
+          ],
           funFact: "The Moon hid the Sun completely along the path of totality.",
           points: 10,
           sourceUrl: "https://science.nasa.gov/eclipses/future-eclipses/total-solar-eclipse-on-august-12-2026/"
@@ -1197,9 +1254,13 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 6,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which Christmas carol is this?",
           imageUrl: "/images/quiz/2026/catchphrase-6.webp",
           answer: "Silent Night",
+          acceptableAnswers: [
+            "Silent Knight"
+          ],
           funFact: "Say “silent knight” out loud.",
           points: 10
         },
@@ -1208,9 +1269,15 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 7,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which children’s book turned 100 in 2026?",
           imageUrl: "/images/quiz/2026/catchphrase-7.webp",
           answer: "Winnie-the-Pooh",
+          acceptableAnswers: [
+            "Winnie the Pooh",
+            "Pooh",
+            "Pooh Bear"
+          ],
           funFact: "The honey is a clue to A. A. Milne’s 1926 book.",
           points: 10,
           sourceUrl: "https://www.royalmint.com/shop/limited-editions/winnie-the-pooh/kindness/"
@@ -1220,9 +1287,14 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "catchphrase-2026",
           questionNumber: 8,
           type: "catchphrase",
+          hideQuestion: true,
           questionText: "Which Christmas wish is this?",
           imageUrl: "/images/quiz/2026/catchphrase-8.webp",
           answer: "Peace on Earth",
+          acceptableAnswers: [
+            "Peas on Earth",
+            "World peace"
+          ],
           funFact: "Say “peas on Earth” out loud.",
           points: 10
         }

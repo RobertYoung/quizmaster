@@ -89,7 +89,7 @@ test.describe("Catchphrase round", () => {
 
     await page.getByRole("button", { name: "Finish unanswered" }).click();
     await next(page).click();
-    await expect(page.getByRole("heading", { name: "Which 2026 tournament is this?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expectCovered(page);
     await expect(turn(page)).toHaveText("Greens");
     await tile(page, 5).click();
@@ -310,7 +310,7 @@ test.describe("Catchphrase round", () => {
 
   test("a zoom clue starts concealed and zooms out in nine steps worth 10 down to 2", async ({ page }) => {
     await openRound(page, ["Reds", "Blues"], 3, NEWS);
-    await expect(page.getByRole("heading", { name: "Which animal’s year began at Chinese New Year in 2026?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expect(closeUp(page)).toHaveCSS("opacity", "1");
     await expect(stop(page, "Reds")).toBeDisabled();
     await expect(page.getByText(/zoom out from a close-up/)).toBeVisible();
@@ -372,7 +372,7 @@ test.describe("Catchphrase round", () => {
     await page.getByRole("button", { name: "Reds" }).click();
     await page.keyboard.press("ArrowRight");
 
-    await expect(page.getByRole("heading", { name: "Which Spice Girl is this?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expectCovered(page);
     await expect(turn(page)).toHaveText("Greens");
     await tile(page, 1).click();
