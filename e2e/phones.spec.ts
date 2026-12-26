@@ -8,7 +8,7 @@ import { startService, Service } from "../server/testService";
 const Y2026 = "end-of-year-2026";
 const NEWS = 0;
 const FINALE = 10;
-const ZOOM_QUESTION = 3;
+const ZOOM_QUESTION = 2;
 
 interface Seed {
   set?: string;
@@ -249,8 +249,8 @@ test.describe("Team phones", () => {
     await page.keyboard.press("ArrowRight");
     await sendAnswer(reds, "The Moon");
     await page.keyboard.press("ArrowRight");
-    await expect(reds.getByRole("heading", { name: "Which British queen" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Which British queen" })).toBeVisible();
+    await expect(reds.getByRole("heading", { name: "Say what you see" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await page.keyboard.press("ArrowLeft");
     await expect(reds.getByText("Your answer: The Moon")).toBeVisible();
     await expect(answerBox(reds)).toHaveCount(0);

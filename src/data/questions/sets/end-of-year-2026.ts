@@ -12,7 +12,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Headlines from Britain and around the world",
       icon: "📰",
       color: "#dc2626",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "news-2026-1",
@@ -45,24 +45,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.nasa.gov/mission/artemis-ii/"
         },
         {
-          id: "news-2026-3",
-          categoryId: "news-2026",
-          questionNumber: 3,
-          type: "text",
-          questionText: "Which British queen would have turned 100 in April 2026?",
-          answer: "Elizabeth II",
-          acceptableAnswers: [
-            "Queen Elizabeth II",
-            "Elizabeth the Second",
-            "Queen Elizabeth the Second"
-          ],
-          points: 10,
-          sourceUrl: "https://www.royal.uk/news-and-activity/2026-04-21/the-100th-anniversary-of-the-birth-of-queen-elizabeth-ii"
-        },
-        {
           id: "news-2026-4",
           categoryId: "news-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "catchphrase",
           hideQuestion: true,
           questionText: "Which animal’s year began at Chinese New Year in 2026?",
@@ -85,7 +70,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "news-2026-5",
           categoryId: "news-2026",
-          questionNumber: 5,
+          questionNumber: 4,
           type: "text",
           questionText: "In which city did the Sagrada Família reach its full height in February?",
           answer: "Barcelona",
@@ -93,26 +78,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.archdaily.com/1038993/the-final-piece-of-gaudis-sagrada-familia-central-tower-installed-in-barcelona?ad_medium=gallery"
         },
         {
-          id: "news-2026-6",
-          categoryId: "news-2026",
-          questionNumber: 6,
-          type: "multiple-choice",
-          questionText: "Which country joined the euro area on 1 January 2026?",
-          options: [
-            "Romania",
-            "Bulgaria",
-            "Hungary",
-            "Poland"
-          ],
-          correctOptionIndex: 1,
-          answer: "Bulgaria",
-          points: 10,
-          sourceUrl: "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html"
-        },
-        {
           id: "news-2026-7",
           categoryId: "news-2026",
-          questionNumber: 7,
+          questionNumber: 5,
           type: "text",
           questionText: "Who won the London Marathon in April in a time of 1:59:30?",
           answer: "Sabastian Sawe",
@@ -123,32 +91,16 @@ export const endOfYear2026: QuestionSet = {
           ],
           points: 10,
           sourceUrl: "https://www.worldathletics.org/en/news/sawe-two-hour-assefa-world-record-london-marathon"
-        },
-        {
-          id: "news-2026-8",
-          categoryId: "news-2026",
-          questionNumber: 8,
-          type: "text",
-          questionText: "Which Milan football stadium hosted the main opening ceremony of the 2026 Winter Olympics?",
-          answer: "San Siro",
-          acceptableAnswers: [
-            "The San Siro",
-            "Stadio Giuseppe Meazza",
-            "Giuseppe Meazza",
-            "San Siro Olympic Stadium"
-          ],
-          points: 10,
-          sourceUrl: "https://newsroom.olympics.com/r/3163"
         }
       ]
     },
     {
       id: "sport-2026",
       name: "Sport",
-      description: "From Wembley to Melbourne",
+      description: "From the World Cup to the Winter Olympics",
       icon: "🏆",
       color: "#15803d",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "sport-2026-1",
@@ -206,37 +158,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.teamgb.com/article/matt-weston-and-tabitha-stoecker-soar-to-mixed-team-skeleton-gold/5bspGQLz7GP8k8G47Zs3sv"
         },
         {
-          id: "sport-2026-5",
-          categoryId: "sport-2026",
-          questionNumber: 5,
-          type: "text",
-          questionText: "Who captained England to victory in the 1966 men’s football World Cup?",
-          answer: "Bobby Moore",
-          acceptableAnswers: [
-            "Moore",
-            "Robert Moore"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Bobby_Moore"
-        },
-        {
-          id: "sport-2026-6",
-          categoryId: "sport-2026",
-          questionNumber: 6,
-          type: "text",
-          questionText: "Which tennis player completed his career Grand Slam by winning the 2026 Australian Open?",
-          answer: "Carlos Alcaraz",
-          acceptableAnswers: [
-            "Alcaraz",
-            "Carlos Alcaraz Garfia"
-          ],
-          points: 10,
-          sourceUrl: "https://ausopen.com/articles/news/major-milestone-alcaraz-completes-slam-set-ao-2026-title"
-        },
-        {
           id: "sport-2026-7",
           categoryId: "sport-2026",
-          questionNumber: 7,
+          questionNumber: 5,
           type: "multiple-choice",
           questionText: "Who scored the only goal of the 2026 men’s World Cup final?",
           options: [
@@ -249,19 +173,6 @@ export const endOfYear2026: QuestionSet = {
           answer: "Ferran Torres",
           points: 10,
           sourceUrl: "https://inside.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey"
-        },
-        {
-          id: "sport-2026-8",
-          categoryId: "sport-2026",
-          questionNumber: 8,
-          type: "text",
-          questionText: "In 1970, which jockey became the first woman to ride in the Kentucky Derby?",
-          answer: "Diane Crump",
-          acceptableAnswers: [
-            "Crump"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Diane_Crump"
         }
       ]
     },
@@ -271,7 +182,7 @@ export const endOfYear2026: QuestionSet = {
       description: "From Eurovision to the 2026 Grammys",
       icon: "🎵",
       color: "#9333ea",
-      questionCount: 8,
+      questionCount: 6,
       questions: [
         {
           id: "music-2026-1",
@@ -287,26 +198,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Let_It_Go"
         },
         {
-          id: "music-2026-2",
-          categoryId: "music-2026",
-          questionNumber: 2,
-          type: "multiple-choice",
-          questionText: "Which city hosted the Eurovision Song Contest in May 2026?",
-          options: [
-            "Liverpool",
-            "Malmö",
-            "Vienna",
-            "Basel"
-          ],
-          correctOptionIndex: 2,
-          answer: "Vienna",
-          points: 10,
-          sourceUrl: "https://www.rte.ie/entertainment/2026/0516/1573733-bulgaria-wins-eurovision-song-contest-in-vienna/"
-        },
-        {
           id: "music-2026-3",
           categoryId: "music-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "catchphrase",
           hideQuestion: true,
           questionText: "Which Spice Girl is this?",
@@ -323,7 +217,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "music-2026-4",
           categoryId: "music-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "multiple-choice",
           questionText: "Who won Album of the Year at the 2026 Grammys?",
           options: [
@@ -338,19 +232,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://pitchfork.com/news/bad-bunny-wins-album-of-the-year-at-2026-grammys/"
         },
         {
-          id: "music-2026-5",
-          categoryId: "music-2026",
-          questionNumber: 5,
-          type: "text",
-          questionText: "In which city were the BRIT Awards held in February 2026, the first time they had left London?",
-          answer: "Manchester",
-          points: 10,
-          sourceUrl: "https://officialcharts.com/chart-news/brit-awards-2026-winners-list/"
-        },
-        {
           id: "music-2026-6",
           categoryId: "music-2026",
-          questionNumber: 6,
+          questionNumber: 4,
           type: "text",
           questionText: "Whose 1985 single Running Up That Hill found a new audience through Stranger Things?",
           answer: "Kate Bush",
@@ -363,7 +247,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "music-2026-7",
           categoryId: "music-2026",
-          questionNumber: 7,
+          questionNumber: 5,
           type: "text",
           questionText: "Fifty years ago, in 1976, which group won Eurovision for the United Kingdom with Save Your Kisses for Me?",
           answer: "Brotherhood of Man",
@@ -376,7 +260,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "music-2026-8",
           categoryId: "music-2026",
-          questionNumber: 8,
+          questionNumber: 6,
           type: "text",
           questionText: "Who wrote the keyboard collection The Well-Tempered Clavier?",
           answer: "Johann Sebastian Bach",
@@ -397,7 +281,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Familiar faces on screens big and small",
       icon: "🎬",
       color: "#2563eb",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "screen-2026-1",
@@ -465,24 +349,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://abc7.com/post/toy-story-5-rakes-biggest-box-office-debut-year-franchise-best-160-million/19355547/"
         },
         {
-          id: "screen-2026-5",
-          categoryId: "screen-2026",
-          questionNumber: 5,
-          type: "text",
-          questionText: "Who directed The Odyssey, the film of Homer’s epic poem released in July 2026?",
-          answer: "Christopher Nolan",
-          acceptableAnswers: [
-            "Nolan",
-            "Chris Nolan",
-            "Sir Christopher Nolan"
-          ],
-          points: 10,
-          sourceUrl: "https://editorial.rottentomatoes.com/article/weekend-box-office-the-odyssey-holds-strong-to-dominate-with-87-million/"
-        },
-        {
           id: "screen-2026-6",
           categoryId: "screen-2026",
-          questionNumber: 6,
+          questionNumber: 5,
           type: "multiple-choice",
           questionText: "Which film won Best Picture at the Oscars in March 2026?",
           options: [
@@ -495,37 +364,6 @@ export const endOfYear2026: QuestionSet = {
           answer: "One Battle After Another",
           points: 10,
           sourceUrl: "https://abc7.com/post/oscars-2026-battle-another-wins-best-picture-98th-academy-awards/18719481/"
-        },
-        {
-          id: "screen-2026-7",
-          categoryId: "screen-2026",
-          questionNumber: 7,
-          type: "text",
-          questionText: "Who played “The Cooler King” in The Great Escape?",
-          answer: "Steve McQueen",
-          acceptableAnswers: [
-            "McQueen",
-            "Steve Mc Queen"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Great_Escape_(film)"
-        },
-        {
-          id: "screen-2026-8",
-          categoryId: "screen-2026",
-          questionNumber: 8,
-          type: "multiple-choice",
-          questionText: "Who directed the animated film Spirited Away?",
-          options: [
-            "Isao Takahata",
-            "Hayao Miyazaki",
-            "Makoto Shinkai",
-            "Mamoru Hosoda"
-          ],
-          correctOptionIndex: 1,
-          answer: "Hayao Miyazaki",
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Spirited_Away"
         }
       ]
     },
@@ -535,7 +373,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Space, wildlife and the elements",
       icon: "🔬",
       color: "#0f766e",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "nature-2026-1",
@@ -605,26 +443,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.wwf.org.uk/learn/fascinating-facts/polar-bears"
         },
         {
-          id: "nature-2026-5",
-          categoryId: "nature-2026",
-          questionNumber: 5,
-          type: "multiple-choice",
-          questionText: "Which planet has the hottest surface in our solar system?",
-          options: [
-            "Mercury",
-            "Venus",
-            "Mars",
-            "Jupiter"
-          ],
-          correctOptionIndex: 1,
-          answer: "Venus",
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Venus"
-        },
-        {
           id: "nature-2026-6",
           categoryId: "nature-2026",
-          questionNumber: 6,
+          questionNumber: 5,
           type: "multiple-choice",
           questionText: "What sort of animal is an axolotl?",
           options: [
@@ -637,36 +458,6 @@ export const endOfYear2026: QuestionSet = {
           answer: "Salamander",
           points: 10,
           sourceUrl: "https://en.wikipedia.org/wiki/Axolotl"
-        },
-        {
-          id: "nature-2026-7",
-          categoryId: "nature-2026",
-          questionNumber: 7,
-          type: "text",
-          questionText: "A hundred years ago, in March 1926, which American launched the world’s first liquid-fuelled rocket?",
-          answer: "Robert Goddard",
-          acceptableAnswers: [
-            "Goddard",
-            "Robert H. Goddard",
-            "Robert H Goddard",
-            "Robert Hutchings Goddard",
-            "Dr Robert Goddard"
-          ],
-          points: 10,
-          sourceUrl: "https://www.nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer/"
-        },
-        {
-          id: "nature-2026-8",
-          categoryId: "nature-2026",
-          questionNumber: 8,
-          type: "text",
-          questionText: "Which chemical element has the symbol W?",
-          answer: "Tungsten",
-          acceptableAnswers: [
-            "Wolfram"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Tungsten"
         }
       ]
     },
@@ -676,7 +467,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Places and people through the centuries",
       icon: "🌍",
       color: "#b45309",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "history-2026-1",
@@ -742,22 +533,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Great_Fire_of_London"
         },
         {
-          id: "history-2026-4",
-          categoryId: "history-2026",
-          questionNumber: 4,
-          type: "text",
-          questionText: "Which Roman emperor gave his name to the wall begun in AD 122 across northern England?",
-          answer: "Hadrian",
-          acceptableAnswers: [
-            "Emperor Hadrian"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Hadrian%27s_Wall"
-        },
-        {
           id: "history-2026-5",
           categoryId: "history-2026",
-          questionNumber: 5,
+          questionNumber: 4,
           type: "text",
           questionText: "Which American highway, nicknamed the Mother Road, turned 100 in 2026?",
           answer: "Route 66",
@@ -773,24 +551,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.ksat.com/news/2026/04/08/eight-states-three-time-zones-and-a-ton-of-history-take-a-trip-down-route-66-as-it-turns-100/"
         },
         {
-          id: "history-2026-6",
-          categoryId: "history-2026",
-          questionNumber: 6,
-          type: "text",
-          questionText: "Which English king put his seal to Magna Carta at Runnymede in 1215?",
-          answer: "King John",
-          acceptableAnswers: [
-            "John",
-            "John I",
-            "John Lackland"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Magna_Carta"
-        },
-        {
           id: "history-2026-7",
           categoryId: "history-2026",
-          questionNumber: 7,
+          questionNumber: 5,
           type: "text",
           questionText: "Which independent kingdom is completely surrounded by South Africa?",
           answer: "Lesotho",
@@ -799,23 +562,6 @@ export const endOfYear2026: QuestionSet = {
           ],
           points: 10,
           sourceUrl: "https://en.wikipedia.org/wiki/Lesotho"
-        },
-        {
-          id: "history-2026-8",
-          categoryId: "history-2026",
-          questionNumber: 8,
-          type: "multiple-choice",
-          questionText: "Which two countries signed the Treaty of Tordesillas in 1494?",
-          options: [
-            "England and France",
-            "France and Portugal",
-            "Spain and England",
-            "Portugal and Spain"
-          ],
-          correctOptionIndex: 3,
-          answer: "Portugal and Spain",
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Treaty_of_Tordesillas"
         }
       ]
     },
@@ -825,7 +571,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Name the country from its national flag",
       icon: "🏳️",
       color: "#4f46e5",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "flags-2026-1",
@@ -840,21 +586,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_Japan"
         },
         {
-          id: "flags-2026-2",
-          categoryId: "flags-2026",
-          questionNumber: 2,
-          type: "picture",
-          questionText: "Which country does this flag belong to?",
-          imageUrl: "/images/quiz/2026/flag-canada.png",
-          imageAlt: "A red maple leaf between two red bars",
-          answer: "Canada",
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_Canada"
-        },
-        {
           id: "flags-2026-3",
           categoryId: "flags-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "picture",
           questionText: "Which country does this flag belong to?",
           imageUrl: "/images/quiz/2026/flag-brazil.png",
@@ -866,7 +600,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "flags-2026-4",
           categoryId: "flags-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "picture",
           questionText: "Which country does this flag belong to?",
           imageUrl: "/images/quiz/2026/flag-south-africa.png",
@@ -880,25 +614,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_South_Africa"
         },
         {
-          id: "flags-2026-5",
-          categoryId: "flags-2026",
-          questionNumber: 5,
-          type: "picture",
-          questionText: "Which country does this flag belong to?",
-          imageUrl: "/images/quiz/2026/flag-south-korea.png",
-          imageAlt: "A red and blue circle on white with four black trigrams",
-          answer: "South Korea",
-          acceptableAnswers: [
-            "Republic of Korea",
-            "ROK"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_South_Korea"
-        },
-        {
           id: "flags-2026-6",
           categoryId: "flags-2026",
-          questionNumber: 6,
+          questionNumber: 4,
           type: "picture",
           questionText: "Which country does this flag belong to?",
           imageUrl: "/images/quiz/2026/flag-nepal.png",
@@ -913,7 +631,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "flags-2026-7",
           categoryId: "flags-2026",
-          questionNumber: 7,
+          questionNumber: 5,
           type: "picture",
           questionText: "Which country does this flag belong to?",
           imageUrl: "/images/quiz/2026/flag-moldova.png",
@@ -924,22 +642,6 @@ export const endOfYear2026: QuestionSet = {
           ],
           points: 10,
           sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_Moldova"
-        },
-        {
-          id: "flags-2026-8",
-          categoryId: "flags-2026",
-          questionNumber: 8,
-          type: "picture",
-          questionText: "Which country does this flag belong to?",
-          imageUrl: "/images/quiz/2026/flag-luxembourg.png",
-          imageAlt: "Three horizontal bands of red, white and light sky blue",
-          answer: "Luxembourg",
-          acceptableAnswers: [
-            "Grand Duchy of Luxembourg",
-            "Luxemburg"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Flag_of_Luxembourg"
         }
       ]
     },
@@ -949,7 +651,7 @@ export const endOfYear2026: QuestionSet = {
       description: "Festive stories, music and traditions",
       icon: "🎄",
       color: "#be123c",
-      questionCount: 8,
+      questionCount: 5,
       questions: [
         {
           id: "christmas-2026-1",
@@ -966,23 +668,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer"
         },
         {
-          id: "christmas-2026-2",
-          categoryId: "christmas-2026",
-          questionNumber: 2,
-          type: "text",
-          questionText: "What sort of calendar has little doors you open each day in the run-up to Christmas?",
-          answer: "Advent calendar",
-          acceptableAnswers: [
-            "Advent",
-            "An Advent calendar"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Advent_calendar"
-        },
-        {
           id: "christmas-2026-3",
           categoryId: "christmas-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "multiple-choice",
           questionText: "In which country is a KFC meal a popular Christmas tradition?",
           options: [
@@ -999,7 +687,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "christmas-2026-4",
           categoryId: "christmas-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "text",
           questionText: "What is the surname of Scrooge’s late business partner in A Christmas Carol?",
           answer: "Marley",
@@ -1012,7 +700,7 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "christmas-2026-5",
           categoryId: "christmas-2026",
-          questionNumber: 5,
+          questionNumber: 4,
           type: "catchphrase",
           hideQuestion: true,
           questionText: "Which song from The Snowman is this?",
@@ -1026,41 +714,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://en.wikipedia.org/wiki/The_Snowman_(1982_film)"
         },
         {
-          id: "christmas-2026-6",
-          categoryId: "christmas-2026",
-          questionNumber: 6,
-          type: "text",
-          questionText: "Who composed the music for the Christmas ballet The Nutcracker?",
-          answer: "Tchaikovsky",
-          acceptableAnswers: [
-            "Pyotr Ilyich Tchaikovsky",
-            "Chaikovsky",
-            "Tchaikowsky",
-            "Peter Tchaikovsky"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Nutcracker"
-        },
-        {
-          id: "christmas-2026-7",
-          categoryId: "christmas-2026",
-          questionNumber: 7,
-          type: "text",
-          questionText: "On whose feast day did Good King Wenceslas look out in the carol?",
-          answer: "St Stephen",
-          acceptableAnswers: [
-            "Stephen",
-            "Saint Stephen",
-            "Steven",
-            "St Steven"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Good_King_Wenceslas"
-        },
-        {
           id: "christmas-2026-8",
           categoryId: "christmas-2026",
-          questionNumber: 8,
+          questionNumber: 5,
           type: "multiple-choice",
           questionText: "Which London confectioner is traditionally credited with inventing Christmas crackers?",
           options: [
@@ -1079,10 +735,10 @@ export const endOfYear2026: QuestionSet = {
     {
       id: "bonus-2026",
       name: "Bonus Round",
-      description: "Five very hard questions, each worth 20 points",
+      description: "Three very hard questions, each worth 20 points",
       icon: "⭐",
       color: "#a16207",
-      questionCount: 5,
+      questionCount: 3,
       questions: [
         {
           id: "bonus-2026-1",
@@ -1100,23 +756,9 @@ export const endOfYear2026: QuestionSet = {
           sourceUrl: "https://www.nbcolympics.com/news/ski-mountaineering-2026-milan-cortina-winter-olympics"
         },
         {
-          id: "bonus-2026-2",
-          categoryId: "bonus-2026",
-          questionNumber: 2,
-          type: "text",
-          questionText: "Trenčín was one of the two European Capitals of Culture for 2026. Which country is it in?",
-          answer: "Slovakia",
-          acceptableAnswers: [
-            "Slovak Republic",
-            "The Slovak Republic"
-          ],
-          points: 20,
-          sourceUrl: "https://culture.ec.europa.eu/news/two-european-capitals-of-culture-in-2026"
-        },
-        {
           id: "bonus-2026-3",
           categoryId: "bonus-2026",
-          questionNumber: 3,
+          questionNumber: 2,
           type: "text",
           questionText: "In which Yorkshire spa town was the missing Agatha Christie found in December 1926?",
           answer: "Harrogate",
@@ -1126,27 +768,12 @@ export const endOfYear2026: QuestionSet = {
         {
           id: "bonus-2026-4",
           categoryId: "bonus-2026",
-          questionNumber: 4,
+          questionNumber: 3,
           type: "text",
           questionText: "Which noble gas takes its name from the Greek word for “stranger”?",
           answer: "Xenon",
           points: 20,
           sourceUrl: "https://www.webelements.com/xenon/history.html"
-        },
-        {
-          id: "bonus-2026-5",
-          categoryId: "bonus-2026",
-          questionNumber: 5,
-          type: "text",
-          questionText: "Fidelio is the only opera written by which composer?",
-          answer: "Beethoven",
-          acceptableAnswers: [
-            "Ludwig van Beethoven",
-            "Van Beethoven",
-            "Ludwig Beethoven"
-          ],
-          points: 20,
-          sourceUrl: "https://www.eno.org/operas/fidelio/"
         }
       ]
     },

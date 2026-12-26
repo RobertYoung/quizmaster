@@ -212,7 +212,7 @@ test.describe("Catchphrase round", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
 
-    await expect(page.getByText("Question 76 of 83")).toBeVisible();
+    await expect(page.getByText("Question 51 of 58")).toBeVisible();
     await expectCovered(page);
     await expect(page.getByText("Pigs in blankets")).toHaveCount(0);
   });
@@ -309,7 +309,7 @@ test.describe("Catchphrase round", () => {
   });
 
   test("a zoom clue starts concealed and zooms out in nine steps worth 10 down to 2", async ({ page }) => {
-    await openRound(page, ["Reds", "Blues"], 3, NEWS);
+    await openRound(page, ["Reds", "Blues"], 2, NEWS);
     await expect(page.getByRole("heading", { name: "Say what you see" })).toBeVisible();
     await expect(closeUp(page)).toHaveCSS("opacity", "1");
     await expect(stop(page, "Reds")).toBeDisabled();
@@ -365,7 +365,7 @@ test.describe("Catchphrase round", () => {
   });
 
   test("mixed categories move between ordinary, zoom and tile questions", async ({ page }) => {
-    await openRound(page, ["Reds", "Blues", "Greens"], 1, MUSIC);
+    await openRound(page, ["Reds", "Blues", "Greens"], 0, MUSIC);
     await expect(page.getByRole("button", { name: /Reveal Answer/ })).toBeVisible();
     await page.keyboard.press("Space");
     await expect(page.getByText("Award 10 points:")).toBeVisible();
