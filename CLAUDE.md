@@ -46,11 +46,12 @@ Two React Context providers wrap the app:
 
 ### Question Types
 
-Defined in `src/types/question.ts`. Four question types supported:
+Defined in `src/types/question.ts`. Five question types supported:
 - `text` - Simple text answer
 - `multiple-choice` - Options with correct index highlighted on reveal
 - `picture` - Image with text answer
 - `catchphrase` - Picture hidden behind nine numbered tiles, or shown as a close-up that zooms out in nine steps when `zoom` is set. Worth fewer points as more is shown. Rules live in `src/context/catchphrase.ts`, per-clue progress in QuizContext and the award in ScoreContext
+- `sound` - A tune kept as note data, which the host plays backwards from the question page and forwards at the reveal. `src/sound/tune.ts` renders it with the Web Audio API and `SoundClue` holds the Play button. Only the host window has the tune: `publicQuestion` turns the question into a `text` one, so the TV and phones get the neutral `questionText` and nothing else before the reveal
 
 ### Question Data
 
@@ -66,6 +67,7 @@ Each `QuestionSet` has: id, name, description, icon, and a `categories` array. E
 
 - `QuestionCard` - Renders question based on type, handles answer reveal animation
 - `CatchphraseCard` - Tile or zoom board, stop and guess controls, and answer for `catchphrase` questions
+- `SoundClue` - Play and stop button for `sound` questions, shown under the question card on the host's quiz page only
 - `HostControls` - Fixed bottom bar with Previous/Reveal/Next buttons and keyboard hint
 - `Scoreboard` - Modal overlay showing team rankings
 - `PresenterBar` and `PrivateNotes` - Host-only connection status, answers, scores and next question in presenter mode

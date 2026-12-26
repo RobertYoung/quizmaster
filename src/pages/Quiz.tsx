@@ -5,6 +5,7 @@ import { QuizAction } from '../context/quizState'
 import { useScore } from '../context/ScoreContext'
 import QuestionCard from '../components/quiz/QuestionCard'
 import CatchphraseCard from '../components/quiz/CatchphraseCard'
+import SoundClue from '../components/quiz/SoundClue'
 import SectionIntro from '../components/quiz/SectionIntro'
 import HostControls from '../components/navigation/HostControls'
 import PhoneAnswers from '../components/room/PhoneAnswers'
@@ -235,6 +236,10 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
             </AnimatePresence>
           </div>
 
+          {currentQuestion.type === 'sound' && (
+            <SoundClue key={currentQuestion.id} tune={currentQuestion.tune} isRevealed={state.isAnswerRevealed} />
+          )}
+
           {phones.room && !currentClue && (
             <PhoneAnswers
               key={currentQuestion.id}
@@ -300,7 +305,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
         isCovered={showScoreboard}
         canGoPrevious={currentQuestionNumber > 1 && (currentClue?.guessingTeamId ?? null) === null}
         canGoNext={currentClue?.finished ?? true}
-        primaryShortcut={isZoom ? 'Z: Zoom out' : currentClue ? '1-9: Open tile' : undefined}
+        primaryShortcut={isZoom ? 'Z: Zoom out' : currentClue ? '1-9: Open tile' : currentQuestion.type === 'sound' ? 'P: Play, Space: Reveal' : undefined}
         centerControl={
           currentClue && (
             <button

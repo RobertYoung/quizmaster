@@ -116,11 +116,16 @@ Only use Wi-Fi you trust, because the connection is not encrypted. The quiz itse
 | F | Toggle fullscreen |
 | 1-9 | Open a tile (catchphrase questions) |
 | Z | Zoom out (zoom questions) |
+| P | Play or stop the clip (sound clues) |
 | Escape | Hide private notes (presenter mode) |
 
 ### Catchphrase and Zoom Questions
 
 Teams take turns to choose a numbered tile or zoom out from a close-up. The first look is worth 10 points and each extra one costs a point, down to 2. When a team calls stop, click its name to lock the board, then mark the guess right or wrong. The answer stays hidden until the clue ends, so the host needs the answers to hand or on screen in presenter mode.
+
+### Sound Clues
+
+A sound clue is a tune that the host plays backwards from the laptop with the Play button or P. Revealing the answer shows the title and plays the tune forwards. The sound comes from the host window only, so in presenter mode send the laptop's sound to the room's speakers. Tunes are written as notes in the question set and made into sound by the browser, so there are no audio files.
 
 ## Testing
 
@@ -162,7 +167,7 @@ export const myQuiz: QuestionSet = {
           id: 'q1',
           categoryId: 'category-1',
           questionNumber: 1,
-          type: 'text',  // or 'multiple-choice', 'picture' or 'catchphrase'
+          type: 'text',  // or 'multiple-choice', 'picture', 'catchphrase' or 'sound', which also needs tune: { bpm, melody, chords }
           questionText: 'Your question here?',
           answer: 'The answer',
           acceptableAnswers: ['Alternative answer'],  // optional
