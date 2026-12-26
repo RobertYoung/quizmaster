@@ -67,8 +67,8 @@ export const endOfYear2026: QuestionSet = {
           questionText: "Which animal’s year began at Chinese New Year in 2026?",
           imageUrl: "/images/quiz/2026/year-animal.webp",
           zoom: {
-            focusX: 70,
-            focusY: 60,
+            focusX: 45,
+            focusY: 14,
             startScale: 6
           },
           answer: "Horse",
@@ -152,8 +152,8 @@ export const endOfYear2026: QuestionSet = {
           questionText: "Which sport is this masked villain playing?",
           imageUrl: "/images/quiz/2026/masked-sport.webp",
           zoom: {
-            focusX: 64,
-            focusY: 22,
+            focusX: 13,
+            focusY: 30,
             startScale: 6
           },
           answer: "Badminton",
@@ -554,9 +554,9 @@ export const endOfYear2026: QuestionSet = {
           questionText: "Which animal is feeling rather gloomy?",
           imageUrl: "/images/quiz/2026/gloomy-animal.webp",
           zoom: {
-            focusX: 85,
-            focusY: 20,
-            startScale: 6
+            focusX: 59,
+            focusY: 16,
+            startScale: 5
           },
           answer: "Blue whale",
           acceptableAnswers: [
@@ -685,8 +685,8 @@ export const endOfYear2026: QuestionSet = {
           imageUrl: "/images/quiz/2026/crowned-peak.webp",
           zoom: {
             focusX: 50,
-            focusY: 45,
-            startScale: 6
+            focusY: 35,
+            startScale: 8
           },
           answer: "Mount Everest",
           acceptableAnswers: [
