@@ -370,7 +370,7 @@ export const endOfYear2026: QuestionSet = {
     {
       id: "nature-2026",
       name: "Science & Nature",
-      description: "Space, wildlife and the elements",
+      description: "Wildlife, from octopuses to polar bears",
       icon: "🔬",
       color: "#0f766e",
       questionCount: 5,
