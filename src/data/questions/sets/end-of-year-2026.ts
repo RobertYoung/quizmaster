@@ -1150,6 +1150,93 @@ export const endOfYear2026: QuestionSet = {
       ]
     },
     {
+      id: "logic-2026",
+      name: "The 1% Round",
+      description: "Six logic puzzles that get harder. No general knowledge needed, and the points rise as the odds fall",
+      icon: "🧠",
+      color: "#a21caf",
+      questionCount: 6,
+      questions: [
+        {
+          id: "logic-2026-1",
+          categoryId: "logic-2026",
+          questionNumber: 1,
+          type: "text",
+          questionText: "90% question: Tom is taller than Sam. Sam is taller than Mia. Who is the shortest of the three?",
+          answer: "Mia",
+          funFact: "Tallest to shortest they go Tom, Sam, Mia.",
+          points: 5
+        },
+        {
+          id: "logic-2026-2",
+          categoryId: "logic-2026",
+          questionNumber: 2,
+          type: "text",
+          questionText: "80% question: A lift starts on floor 3. It goes up four floors, down five floors, then up two floors. Which floor is it on now?",
+          answer: "Floor 4",
+          acceptableAnswers: [
+            "4",
+            "Four",
+            "Fourth floor"
+          ],
+          funFact: "3 plus 4 is 7, 7 minus 5 is 2, and 2 plus 2 is 4.",
+          points: 10
+        },
+        {
+          id: "logic-2026-3",
+          categoryId: "logic-2026",
+          questionNumber: 3,
+          type: "text",
+          questionText: "50% question: A number from one to ten is hidden in this sentence, spelled out across two words that sit side by side: We sat on the roof our uncle built. Which number is it?",
+          answer: "Four",
+          acceptableAnswers: [
+            "4"
+          ],
+          funFact: "The F at the end of ROOF followed by OUR spells FOUR.",
+          points: 15
+        },
+        {
+          id: "logic-2026-4",
+          categoryId: "logic-2026",
+          questionNumber: 4,
+          type: "text",
+          questionText: "20% question: A card shows three statements. One: exactly one statement on this card is false. Two: exactly two statements on this card are false. Three: all three statements on this card are false. Which statement is true?",
+          answer: "Statement two",
+          acceptableAnswers: [
+            "Two",
+            "2",
+            "The second",
+            "The middle one"
+          ],
+          funFact: "Three would be calling itself false. If one were true, the other two would both be false, which is two, not one. Only two works.",
+          points: 20
+        },
+        {
+          id: "logic-2026-5",
+          categoryId: "logic-2026",
+          questionNumber: 5,
+          type: "text",
+          questionText: "10% question: The 26 letters of the alphabet are written in order, evenly spaced round a circle. Which letter is directly opposite H?",
+          answer: "U",
+          funFact: "The opposite letter is always 13 places on. H is the 8th letter, and 8 plus 13 is 21, which is U.",
+          points: 25
+        },
+        {
+          id: "logic-2026-6",
+          categoryId: "logic-2026",
+          questionNumber: 6,
+          type: "text",
+          questionText: "1% question: What number completes this list, which describes this very question: 4, 6, 9, 4, 4, 5, 9, 4, 4, ?",
+          answer: "8",
+          acceptableAnswers: [
+            "Eight"
+          ],
+          funFact: "Leave the label aside: the list counts the letters in each word of the question. What has 4, number has 6, and the tenth word, question, has 8.",
+          points: 30
+        }
+      ]
+    },
+    {
       id: "catchphrase-2026",
       name: "Catchphrase",
       description: "Say what you see before the whole picture is unwrapped",

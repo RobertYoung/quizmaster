@@ -7,7 +7,7 @@ import { startService, Service } from "../server/testService";
 
 const Y2026 = "end-of-year-2026";
 const NEWS = 0;
-const FINALE = 9;
+const FINALE = 10;
 const ZOOM_QUESTION = 3;
 
 interface Seed {
@@ -931,7 +931,7 @@ test.describe("Team phones", () => {
           if (prompt !== question.questionText) expect(received.join("\n")).not.toContain(question.questionText);
           if (question.type === "multiple-choice") {
             await expect(phone.locator(".option")).toHaveCount(question.options.length);
-          } else if (!question.questionText.toLowerCase().includes(question.answer.toLowerCase())) {
+          } else if (question.answer.length > 1 && !question.questionText.toLowerCase().includes(question.answer.toLowerCase())) {
             expect(html).not.toContain(question.answer);
           }
           if (question.type === "catchphrase") {

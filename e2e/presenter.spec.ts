@@ -7,7 +7,7 @@ const SETS = {
 };
 const NEWS = 0;
 const FAMILY = 7;
-const FINALE = 9;
+const FINALE = 10;
 
 interface Seed {
   set?: string;
