@@ -237,7 +237,7 @@ export default function Quiz({ onFinish, showScoreboard, setShowScoreboard, isPr
           </div>
 
           {currentQuestion.type === 'sound' && (
-            <SoundClue key={currentQuestion.id} tune={currentQuestion.tune} isRevealed={state.isAnswerRevealed} />
+            <SoundClue key={`sound-${currentQuestion.id}`} tune={currentQuestion.tune} isRevealed={state.isAnswerRevealed} />
           )}
 
           {phones.room && !currentClue && (
