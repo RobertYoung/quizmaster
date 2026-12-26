@@ -134,6 +134,168 @@ test.describe("Quizmaster App", () => {
     await expect(page.getByRole("heading", { name: "Scoreboard" })).not.toBeVisible();
   });
 
+  test("going back crosses sections one step at a time", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem(
+        "quizmaster-quiz-state",
+        JSON.stringify({ status: "playing", questionSetId: "end-of-year-2026", currentCategoryIndex: 2, currentQuestionIndex: 1 })
+      );
+    });
+    await page.reload();
+    const position = () =>
+      page.evaluate(() => {
+        const { currentCategoryIndex, currentQuestionIndex, showingSectionIntro } = JSON.parse(localStorage.getItem("quizmaster-quiz-state")!);
+        return [currentCategoryIndex, showingSectionIntro ? "intro" : currentQuestionIndex];
+      });
+    const last = 7;
+    const press = async (key: string, expected: (string | number)[]) => {
+      await page.keyboard.press(key);
+      await expect.poll(position).toEqual(expected);
+    };
+    await expect(page.getByText("Question 18 of 72")).toBeVisible();
+    await press("ArrowLeft", [2, 0]);
+    await press("ArrowLeft", [2, "intro"]);
+    await press("ArrowLeft", [1, last]);
+    await press("ArrowRight", [2, "intro"]);
+    await press("Enter", [2, 0]);
+    await page.getByRole("button", { name: /Previous/ }).click();
+    await expect(page.getByText("Coming Up")).toBeVisible();
+    await page.getByRole("button", { name: /Previous/ }).click();
+    await expect.poll(position).toEqual([1, last]);
+    for (let i = last; i > 0; i--) await press("ArrowLeft", [1, i - 1]);
+    await press("ArrowLeft", [1, "intro"]);
+    await press("ArrowLeft", [0, last]);
+    for (let i = last; i > 0; i--) await press("ArrowLeft", [0, i - 1]);
+    await press("ArrowLeft", [0, 0]);
+  });
+
+  test("teams level on points share a rank and the win", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const totals = { Reds: 5, Blues: 20, Greens: 20, Golds: 10 };
+      const teams = Object.keys(totals).map((name) => ({ id: name, name, color: "#3b82f6" }));
+      const scores = Object.fromEntries(
+        Object.entries(totals).map(([teamId, totalScore]) => [teamId, { teamId, categoryScores: {}, totalScore }])
+      );
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem("quizmaster-score-state", JSON.stringify({ teams, scores, questionAwards: {} }));
+      localStorage.setItem("quizmaster-quiz-state", JSON.stringify({ status: "playing", questionSetId: "example-quiz" }));
+    });
+    await page.reload();
+    const popup = page.waitForEvent("popup");
+    await page.getByRole("button", { name: "Present on second screen" }).click();
+    const tv = await popup;
+    await page.keyboard.press("s");
+    const standings = async (screen: Page) => (await screen.locator("body").innerText()).replace(/\s+/g, " ");
+    await expect(tv.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    expect(await standings(tv)).toContain("1 Blues 20 1 Greens 20 3 Golds 10 4 Reds 5");
+
+    await page.evaluate(() => localStorage.setItem("quizmaster-page-state", "results"));
+    await page.reload();
+    for (const screen of [page, tv]) {
+      await expect(screen.getByText("Joint winners")).toBeVisible();
+      await expect(screen.getByText("20 points each")).toBeVisible();
+      expect(await standings(screen)).toContain("1 Blues 20 pts 1 Greens 20 pts 3 Golds 10 pts 4 Reds 5 pts");
+    }
+  });
+
+  test("scoring behind the scoreboard waits until it is hidden", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const scores = { reds: { teamId: "reds", categoryScores: {}, totalScore: 0 } };
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem("quizmaster-score-state", JSON.stringify({ teams: [{ id: "reds", name: "Reds", color: "#ef4444" }], scores, questionAwards: {} }));
+      localStorage.setItem("quizmaster-quiz-state", JSON.stringify({ status: "playing", questionSetId: "example-quiz" }));
+    });
+    await page.reload();
+    const score = () => page.evaluate(() => JSON.parse(localStorage.getItem("quizmaster-score-state")!).scores.reds.totalScore);
+    const award = page.getByRole("button", { name: "Reds" });
+    await page.getByRole("button", { name: /Reveal Answer/ }).click();
+    await award.click();
+    expect(await score()).toBe(10);
+    await award.focus();
+    await page.keyboard.press("s");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    await expect(award).toBeDisabled();
+    for (const key of ["Enter", "Space"]) await page.keyboard.press(key);
+    await page.keyboard.press("s");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toHaveCount(0);
+    expect(await score()).toBe(10);
+    await award.focus();
+    await page.keyboard.press("Enter");
+    expect(await score()).toBe(0);
+  });
+
+  test("Enter and Space press a focused button, and a clicked button does not keep them", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem(
+        "quizmaster-quiz-state",
+        JSON.stringify({ status: "playing", questionSetId: "example-quiz", currentCategoryIndex: 1, showingSectionIntro: true })
+      );
+    });
+    await page.reload();
+    for (const key of ["Enter", "Space"]) {
+      await page.getByRole("button", { name: /Previous/ }).focus();
+      await page.keyboard.press(key);
+      await expect(page.getByText("Question 3 of 5")).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByText("Coming Up")).toBeVisible();
+    }
+    await page.getByRole("button", { name: /Leaderboard/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    await page.keyboard.press("s");
+    await page.getByRole("button", { name: "Start Section" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Question 4 of 5")).toBeVisible();
+
+    await page.getByRole("button", { name: /Next/ }).click();
+    await expect(page.getByText("Question 5 of 5")).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Question 5 of 5")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Hide Answer/ })).toBeVisible();
+  });
+
+  test("open menus and the scoreboard keep shortcuts away from the quiz", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("quizmaster-page-state", "quiz");
+      localStorage.setItem("quizmaster-quiz-state", JSON.stringify({ status: "playing", questionSetId: "example-quiz", showingSectionIntro: true }));
+    });
+    await page.reload();
+    const pressAll = async () => {
+      for (const key of ["Space", "ArrowRight", "Enter", "ArrowLeft"]) await page.keyboard.press(key);
+    };
+    await expect(page.getByText("Coming Up")).toBeVisible();
+    await page.keyboard.press("s");
+    await pressAll();
+    await page.keyboard.press("s");
+    await expect(page.getByText("Coming Up")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Question 1 of 5")).toBeVisible();
+
+    await page.keyboard.press("s");
+    await pressAll();
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+    await page.keyboard.press("s");
+    await expect(page.getByText("Question 1 of 5")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Reveal Answer/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Reset Game" }).click();
+    for (const key of ["ArrowRight", "s"]) await page.keyboard.press(key);
+    await expect(page.getByRole("heading", { name: "Scoreboard" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("heading", { name: "Reset Game?" })).toHaveCount(0);
+    await expect(page.getByText("Question 1 of 5")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Question 2 of 5")).toBeVisible();
+  });
+
   test("team management works correctly", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Start Quiz" }).click();

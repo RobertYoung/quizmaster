@@ -8,7 +8,7 @@ export default function PresenterBar({ presenter, view }: { presenter: Presenter
   const { isPresenting, isConnected, isBlocked, areNotesVisible } = presenter
 
   return (
-    <div onKeyDown={keepShortcutKeysLocal} className="sticky top-0 z-30">
+    <div onKeyDown={keepShortcutKeysLocal}>
       {isPresenting && (
         <div className="min-h-16 pl-4 pr-20 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-slate-950 border-b border-slate-700 text-white">
           <span className="font-bold">Private host screen</span>

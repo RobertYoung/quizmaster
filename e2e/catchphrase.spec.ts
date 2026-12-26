@@ -73,7 +73,7 @@ test.describe("Catchphrase round", () => {
 
     await openRound(page, ["Reds"]);
     await page.keyboard.press("ArrowLeft");
-    await page.getByRole("button", { name: "Start Section" }).click();
+    await page.keyboard.press("ArrowLeft");
     await next(page).click();
     await expect(page.getByRole("heading", { name: "Catchphrase" })).toBeVisible();
     await expect(page.getByText("The first tile is worth 10 points and every extra tile costs a point")).toBeVisible();
@@ -255,6 +255,9 @@ test.describe("Catchphrase round", () => {
       () => JSON.parse(localStorage.getItem("quizmaster-quiz-state")!).catchphraseClues
     );
     expect(clues).toEqual({});
+    await expectScores(page, { Reds: 0, Blues: 0 });
+    const awards = await page.evaluate(() => JSON.parse(localStorage.getItem("quizmaster-score-state")!).questionAwards);
+    expect(awards).toEqual({});
   });
 
   test("replaying a clue replaces its earlier award", async ({ page }) => {

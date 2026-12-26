@@ -6,6 +6,7 @@ interface HostControlsProps {
   onNext: () => void
   onPrevious: () => void
   isAnswerRevealed: boolean
+  isCovered: boolean
   canGoPrevious: boolean
   canGoNext: boolean
   centerControl?: ReactNode
@@ -18,6 +19,7 @@ export default function HostControls({
   onNext,
   onPrevious,
   isAnswerRevealed,
+  isCovered,
   canGoPrevious,
   canGoNext,
   centerControl,
@@ -29,7 +31,7 @@ export default function HostControls({
         {/* Previous Button */}
         <button
           onClick={onPrevious}
-          disabled={!canGoPrevious}
+          disabled={isCovered || !canGoPrevious}
           className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-semibold transition-colors"
         >
           <span>←</span>
@@ -41,7 +43,8 @@ export default function HostControls({
           {centerControl ?? (
             <button
               onClick={isAnswerRevealed ? onHide : onReveal}
-              className={`px-8 py-3 rounded-lg font-bold text-lg transition-colors ${
+              disabled={isCovered}
+              className={`disabled:opacity-40 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-bold text-lg transition-colors ${
                 isAnswerRevealed
                   ? 'bg-amber-500 hover:bg-amber-600 text-white'
                   : 'bg-emerald-500 hover:bg-emerald-600 text-white'
@@ -56,7 +59,7 @@ export default function HostControls({
         {/* Next Button */}
         <button
           onClick={onNext}
-          disabled={!canGoNext}
+          disabled={isCovered || !canGoNext}
           className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-semibold transition-colors"
         >
           <span className="hidden sm:inline">Next</span>
@@ -66,9 +69,15 @@ export default function HostControls({
 
       {/* Keyboard Shortcuts Help */}
       <div className="max-w-4xl mx-auto mt-3 flex justify-center gap-6 text-sm text-slate-500">
-        <span>{primaryShortcut}</span>
-        <span>← →: Navigate</span>
-        <span>S: Scoreboard</span>
+        {isCovered ? (
+          <span>S: Hide the scoreboard to carry on</span>
+        ) : (
+          <>
+            <span>{primaryShortcut}</span>
+            <span>← →: Navigate</span>
+            <span>S: Scoreboard</span>
+          </>
+        )}
         <span>F: Fullscreen</span>
       </div>
     </footer>

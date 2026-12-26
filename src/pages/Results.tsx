@@ -40,7 +40,7 @@ export default function Results({ leaderboard, onRestart }: ResultsProps) {
     frame()
   }, [])
 
-  const winner = leaderboard[0]
+  const winners = leaderboard.filter((entry) => entry.rank === 1)
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8">
@@ -53,21 +53,28 @@ export default function Results({ leaderboard, onRestart }: ResultsProps) {
           Quiz Complete!
         </h1>
 
-        {winner && (
+        {winners.length > 0 && (
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.3 }}
             className="mb-12"
           >
-            <p className="text-2xl text-slate-400 mb-4">Winner</p>
-            <div
-              className="inline-block px-8 py-4 rounded-xl text-4xl font-bold text-white"
-              style={{ backgroundColor: winner.team.color }}
-            >
-              {winner.team.name}
+            <p className="text-2xl text-slate-400 mb-4">{winners.length > 1 ? 'Joint winners' : 'Winner'}</p>
+            <div className="flex flex-wrap justify-center gap-4">
+              {winners.map(({ team }) => (
+                <div
+                  key={team.id}
+                  className="px-8 py-4 rounded-xl text-4xl font-bold text-white"
+                  style={{ backgroundColor: team.color }}
+                >
+                  {team.name}
+                </div>
+              ))}
             </div>
-            <p className="text-3xl text-white mt-4">{winner.score} points</p>
+            <p className="text-3xl text-white mt-4">
+              {winners[0].score} points{winners.length > 1 ? ' each' : ''}
+            </p>
           </motion.div>
         )}
 
@@ -84,7 +91,7 @@ export default function Results({ leaderboard, onRestart }: ResultsProps) {
               >
                 <div className="flex items-center gap-4">
                   <span className="text-2xl font-bold text-slate-400 w-8">
-                    {index + 1}
+                    {entry.rank}
                   </span>
                   <div
                     className="w-4 h-4 rounded-full"

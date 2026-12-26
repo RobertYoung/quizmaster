@@ -11,12 +11,12 @@ export default function Leaderboard({ entries }: { entries: LeaderboardEntry[] }
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: index * 0.05 }}
           className={`flex items-center justify-between p-4 rounded-xl ${
-            index === 0 ? 'bg-amber-500/20 ring-2 ring-amber-500' : 'bg-slate-700'
+            entry.rank === 1 ? 'bg-amber-500/20 ring-2 ring-amber-500' : 'bg-slate-700'
           }`}
         >
           <div className="flex items-center gap-4">
-            <span className={`text-2xl font-bold ${index === 0 ? 'text-amber-400' : 'text-slate-500'}`}>
-              {index + 1}
+            <span className={`text-2xl font-bold ${entry.rank === 1 ? 'text-amber-400' : 'text-slate-500'}`}>
+              {entry.rank}
             </span>
             <div
               className="w-4 h-4 rounded-full"
@@ -26,7 +26,7 @@ export default function Leaderboard({ entries }: { entries: LeaderboardEntry[] }
               {entry.team.name}
             </span>
           </div>
-          <span className={`text-2xl font-bold ${index === 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+          <span className={`text-2xl font-bold ${entry.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}`}>
             {entry.score}
           </span>
         </motion.div>

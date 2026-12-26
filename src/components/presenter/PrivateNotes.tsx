@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import type { Page } from '../../App'
+import { Page } from '../../context/gameView'
 import { useQuiz } from '../../context/QuizContext'
 import { useScore } from '../../context/ScoreContext'
 import { Presenter } from '../../context/usePresenter'
@@ -124,7 +124,7 @@ export default function PrivateNotes({ presenter, page }: { presenter: Presenter
     <aside
       aria-label="Private notes"
       onKeyDown={keepShortcutKeysLocal}
-      className="p-4 pb-32 space-y-3 text-white bg-slate-900 lg:border-l border-slate-700 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] overflow-y-auto"
+      className="p-4 pb-32 space-y-3 text-white bg-slate-900 lg:border-l border-slate-700 lg:sticky lg:top-[var(--bars-height)] lg:h-[calc(100vh-var(--bars-height))] overflow-y-auto"
     >
       {presenter.areNotesVisible ? <Notes page={page} /> : <SetupGuide presenter={presenter} />}
     </aside>

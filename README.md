@@ -7,6 +7,7 @@ A presentation-style quiz web application for hosting pub quiz nights and trivia
 - **Multiple Question Sets** - Choose from different themed quizzes (Christmas, Football, etc.)
 - **Presentation Mode** - Host controls the quiz, showing questions one at a time
 - **Presenter Mode** - Questions on the TV, private answers and controls on your laptop
+- **Team Phones** - Each team can answer or press STOP on one phone over your own Wi-Fi
 - **Category Intros** - Section intro pages introduce each category before questions begin
 - **Multiple Categories** - Each question set contains themed categories with questions
 - **Team Scoring** - Track scores for multiple teams with a live scoreboard
@@ -49,6 +50,9 @@ pnpm lint
 
 # Preview production build
 pnpm preview
+
+# Build, then run the quiz with team phones
+pnpm phones
 ```
 
 ## Usage
@@ -74,6 +78,33 @@ Run the quiz from the first window as usual. The TV follows it and has no contro
 - Keyboard shortcuts only work in the first window, apart from F
 - The TV window hides answers from view, not from someone using its developer tools
 
+### Team Phones
+
+Each team can use one phone to type answers, pick options and press a big STOP button on catchphrase and zoom questions. It needs no login, app or internet connection, only this computer and the phones on the same Wi-Fi. Phones never control the quiz.
+
+```bash
+pnpm phones
+```
+
+1. Open <http://localhost:4180>, pick a question set and add your teams
+2. Under "Team phones", choose the address of your Wi-Fi and click "Open phone room"
+3. Teams scan the QR code, or type the address and room code, then tap their team. The TV shows the same join screen in presenter mode
+4. Start the quiz. A purple bar stays at the top while the room is live, with "Show join screen" for latecomers and "Close phone room" to end it
+
+The host decides everything. Phones lock when you click "Lock entries", reveal the answer or move on, and the screens only change once the phones have locked. Then you mark each team right or wrong. Teams without a phone are marked in the same list. On one shared screen, guesses stay hidden until you reveal the answer. In presenter mode they also appear beside your private notes, and never on the TV.
+
+The first STOP to reach this computer wins and freezes the clue. The team still answers out loud, and you can always stop the clue yourself. A STOP that arrives before your next tile, zoom or manual stop always counts first. Teams can change an answer until entries lock.
+
+A phone keeps its team after a refresh or a dropped connection. If a phone is lost, or the wrong one joined, click "Free" beside the team on the join screen. If the phones do not confirm something, nothing changes yet. Quizmaster keeps trying, and the purple bar offers "Carry on without phones", which uses the answers received so far. If the service stops, carry on the same way. You can open a new room from the settings menu, and teams join again with the new code. To move the host to another window, choose "Control it from here" there. It only works in a browser that has the same game saved, so an old or blank window cannot disturb the room.
+
+If a phone cannot open the page:
+
+- Check that it is on the same Wi-Fi, not a guest network or mobile data. Many guest networks stop devices from reaching each other
+- If your computer asks whether Node may accept incoming connections, allow it on private networks
+- Turn off any VPN, or close the room and choose another address
+
+Only use Wi-Fi you trust, because the connection is not encrypted. The quiz itself, with its answers, is only served to this computer. Phones reach a separate small page that opens with the room and is sent only the current question and that team's own answer. Use `node server/main.ts --port 4190 --phone-port 4191` on a built quiz if the usual ports, 4180 and 4181, are busy. Add `--loopback` to try the phone page in another browser on the same computer.
+
 ### Keyboard Shortcuts
 
 | Key | Action |
@@ -81,7 +112,7 @@ Run the quiz from the first window as usual. The TV follows it and has no contro
 | Space | Reveal/Hide answer |
 | → | Next question |
 | ← | Previous question |
-| S | Toggle scoreboard |
+| S | Toggle scoreboard (the quiz waits while it is showing) |
 | F | Toggle fullscreen |
 | 1-9 | Open a tile (catchphrase questions) |
 | Z | Zoom out (zoom questions) |
@@ -94,7 +125,7 @@ Teams take turns to choose a numbered tile or zoom out from a close-up. The firs
 ## Testing
 
 ```bash
-# Run Playwright tests
+# Run the phone service and Playwright tests
 pnpm test
 
 # Run tests with interactive UI

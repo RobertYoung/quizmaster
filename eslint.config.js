@@ -29,4 +29,13 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    extends: [js.configs.recommended],
+    files: ['server/phone/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
 )

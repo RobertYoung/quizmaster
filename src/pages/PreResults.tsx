@@ -10,6 +10,7 @@ interface PreResultsProps {
 export default function PreResults({ totalQuestions, teamCount, onRevealResults }: PreResultsProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest('button, a, summary')) return
       if (onRevealResults && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault()
         onRevealResults()
