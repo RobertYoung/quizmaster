@@ -1172,15 +1172,20 @@ export const endOfYear2026: QuestionSet = {
           id: "logic-2026-2",
           categoryId: "logic-2026",
           questionNumber: 2,
-          type: "text",
-          questionText: "80% question: A lift starts on floor 3. It goes up four floors, down five floors, then up two floors. Which floor is it on now?",
-          answer: "Floor 4",
+          type: "picture",
+          questionText: "80% question: This clock is seen in a mirror. What time is it really?",
+          imageUrl: "/images/quiz/2026/logic-a.svg",
+          imageAlt: "A clock face with no numbers",
+          answer: "4 o'clock",
           acceptableAnswers: [
+            "Four o'clock",
+            "4:00",
             "4",
             "Four",
-            "Fourth floor"
+            "4pm",
+            "4am"
           ],
-          funFact: "3 plus 4 is 7, 7 minus 5 is 2, and 2 plus 2 is 4.",
+          funFact: "The mirror shows 8 o'clock. A mirror swaps left and right, so the hour hand really points at 4.",
           points: 10
         },
         {
@@ -1200,26 +1205,30 @@ export const endOfYear2026: QuestionSet = {
           id: "logic-2026-4",
           categoryId: "logic-2026",
           questionNumber: 4,
-          type: "text",
-          questionText: "20% question: A card shows three statements. One: exactly one statement on this card is false. Two: exactly two statements on this card are false. Three: all three statements on this card are false. Which statement is true?",
-          answer: "Statement two",
+          type: "picture",
+          questionText: "20% question: A square of paper is folded in half three times, then one hole is punched through every layer. How many holes are there when it is opened out?",
+          imageUrl: "/images/quiz/2026/logic-b.svg",
+          imageAlt: "A square of paper being folded, in four steps",
+          answer: "8",
           acceptableAnswers: [
-            "Two",
-            "2",
-            "The second",
-            "The middle one"
+            "Eight"
           ],
-          funFact: "Three would be calling itself false. If one were true, the other two would both be false, which is two, not one. Only two works.",
+          funFact: "Each fold doubles the layers: 2, then 4, then 8. One punch goes through all 8.",
           points: 20
         },
         {
           id: "logic-2026-5",
           categoryId: "logic-2026",
           questionNumber: 5,
-          type: "text",
-          questionText: "10% question: The 26 letters of the alphabet are written in order, evenly spaced round a circle. Which letter is directly opposite H?",
-          answer: "U",
-          funFact: "The opposite letter is always 13 places on. H is the 8th letter, and 8 plus 13 is 21, which is U.",
+          type: "picture",
+          questionText: "10% question: How many triangles of any size are in this picture?",
+          imageUrl: "/images/quiz/2026/logic-c.svg",
+          imageAlt: "A large triangle divided by straight lines",
+          answer: "12",
+          acceptableAnswers: [
+            "Twelve"
+          ],
+          funFact: "Every triangle uses two of the four lines from the top corner, which gives 6 pairs, closed off by either the middle line or the base: 6 times 2 is 12.",
           points: 25
         },
         {
