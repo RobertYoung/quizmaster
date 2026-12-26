@@ -396,7 +396,7 @@ test.describe("Catchphrase round", () => {
       "spice-girl",
       "sandwich-filling",
       "gloomy-animal",
-      "crowned-peak",
+      "tea-set",
       "snowman-song",
       ...Array.from({ length: 8 }, (_, i) => `catchphrase-${i + 1}`),
     ];

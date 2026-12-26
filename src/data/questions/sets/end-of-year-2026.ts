@@ -707,23 +707,22 @@ export const endOfYear2026: QuestionSet = {
           questionNumber: 2,
           type: "catchphrase",
           hideQuestion: true,
-          questionText: "Which peak wears the crown for height above sea level?",
-          imageUrl: "/images/quiz/2026/crowned-peak.webp",
+          questionText: "Which famous landmark is this?",
+          imageUrl: "/images/quiz/2026/tea-set.webp",
           zoom: {
-            focusX: 50,
-            focusY: 35,
+            focusX: 16,
+            focusY: 72,
             startScale: 8
           },
-          answer: "Mount Everest",
+          answer: "The Great Wall of China",
           acceptableAnswers: [
-            "Everest",
-            "Mt Everest",
-            "Sagarmatha",
-            "Chomolungma"
+            "Great Wall of China",
+            "Great Wall",
+            "Wall of China"
           ],
-          funFact: "It has the highest summit above sea level on Earth.",
+          funFact: "This great wall is made of china, the crockery, while the real one was built from the 3rd century BC to the 17th century AD and runs for more than 20,000 kilometres in total.",
           points: 10,
-          sourceUrl: "https://oceanservice.noaa.gov/facts/highestpoint.html"
+          sourceUrl: "https://whc.unesco.org/en/list/438"
         },
         {
           id: "history-2026-3",
