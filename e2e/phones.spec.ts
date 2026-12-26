@@ -121,7 +121,14 @@ async function gate(target: Page, url: string, side: "request" | "reply") {
     shut: () => {
       isLost = new Promise((resolve) => (settle = resolve));
     },
-    open: () => settle(false),
+    open: () => {
+      settle(false);
+      isLost = Promise.resolve(false);
+    },
+    cut: () => {
+      settle(true);
+      isLost = Promise.resolve(true);
+    },
     lose: () => {
       settle(true);
       isLost = Promise.resolve(false);
@@ -353,7 +360,12 @@ test.describe("Team phones", () => {
     await expect(reds.getByText("The phone room has closed")).toBeVisible();
     await expect(roomStatus(page)).toContainText("Phone service lost");
     await page.keyboard.press("Space");
+    await expect(button(page, "Reveal Answer")).toBeVisible();
+    await button(page, "Carry on without phones").click();
     await expect(row(page, "Reds")).toContainText("Paris");
+    await page.keyboard.press("Space");
+    await expect(button(page, "Reveal Answer")).toBeVisible();
+    await page.keyboard.press("Space");
     await button(page, "Reds right").click();
     await button(page, "Close phone room").click();
     await button(page, "Close it now").click();
@@ -475,7 +487,68 @@ test.describe("Team phones", () => {
     });
   }
 
-  for (const route of ["a poll", "a retry", "a reload"]) {
+  for (const action of ["Stop: Blues", "Tile 2"]) {
+    test(`a reply that times out after its move was confirmed cannot cost a team its STOP to “${action}”`, async ({ page, service, openPhone }) => {
+      await seedQuiz(page, service, { set: Y2026, category: FINALE });
+      const polls = await gate(page, "**/room/state*", "reply");
+      const updates = await gate(page, "**/room/update", "reply");
+      const link = await openRoom(page);
+      const reds = await openPhone(link);
+      const blues = await openPhone(link);
+      await joinTeam(reds, "Reds");
+      await joinTeam(blues, "Blues");
+      const failed: string[] = [];
+      page.on("requestfailed", (request) => failed.push(new URL(request.url()).pathname));
+
+      updates.shut();
+      const timedOut = page.waitForEvent("requestfailed", { predicate: (request) => request.url().includes("/room/update"), timeout: 10_000 });
+      await button(page, "Tile 1").click();
+      await expect(button(page, "Tile 1")).toBeDisabled();
+      await expect(buzzer(reds)).toHaveText("STOP");
+      await timedOut;
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      expect(failed).toEqual(["/room/update"]);
+      expect(await roomStatus(page).textContent()).toContain("Phone room live");
+
+      polls.cut();
+      await buzzer(reds).click();
+      await expect(buzzer(reds)).toContainText("You stopped it!");
+      await expect(roomStatus(page)).toContainText("Phone service lost");
+      updates.cut();
+      await button(page, action).click();
+      await expect(roomStatus(page)).toContainText("have not confirmed");
+      await expect(page.getByText("Stop! Now guessing")).toHaveCount(0);
+      await expect(button(page, "Tile 2")).toBeEnabled();
+      await expect(buzzer(reds)).toContainText("You stopped it!");
+
+      updates.open();
+      await expect(turn(page)).toHaveText("Reds");
+      await expect(points(page)).toContainText("10");
+      polls.open();
+      await expect(roomStatus(page)).toContainText("2 of 2 teams joined");
+      await button(page, "✓ Right").click();
+      await expect(page.getByTestId("catchphrase-result")).toHaveText("Reds: +10 points");
+      expect(await readScores(page)).toEqual({ Reds: 10, Blues: 0 });
+    });
+  }
+
+  test("a move still waiting after a reload can be carried on alone", async ({ page, service, openPhone }) => {
+    await seedQuiz(page, service);
+    const reds = await openPhone(await openRoom(page));
+    await joinTeam(reds, "Reds");
+    await page.route("**/room/*", (route) => route.abort());
+    await page.keyboard.press("Space");
+    await expect(roomStatus(page)).toContainText("have not confirmed");
+    await page.reload();
+    await expect(roomStatus(page)).toContainText("have not confirmed");
+    await expect(button(page, "Reveal Answer")).toBeVisible();
+    await button(page, "Carry on without phones").click();
+    await expect(button(page, "Hide Answer")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Question 2 of 5")).toBeVisible();
+  });
+
+  for (const route of ["a poll", "a retry", "a reload", "a reload that cannot reach the service at first"]) {
     test(`a wrong mark whose reply is lost still counts before the next STOP, learned from ${route}`, async ({ page, service, openPhone }) => {
       await seedQuiz(page, service, { set: Y2026, category: FINALE });
       const polls = await gate(page, "**/room/state*", "reply");
@@ -505,11 +578,25 @@ test.describe("Team phones", () => {
       } else if (route === "a retry") {
         updates.lose();
         polls.lose();
-      } else {
+      } else if (route === "a reload") {
         const reloaded = page.reload();
         updates.lose();
         polls.lose();
         await reloaded;
+      } else {
+        let failedPolls = 0;
+        page.on("requestfailed", (request) => {
+          if (request.url().includes("/room/state")) failedPolls++;
+        });
+        polls.cut();
+        updates.cut();
+        await page.reload();
+        await expect(roomStatus(page)).toContainText("have not confirmed");
+        await expect.poll(() => failedPolls).toBeGreaterThan(3);
+        await expect(turn(page)).toHaveText("Reds");
+        await expect(buzzer(blues)).toContainText("You stopped it!");
+        polls.open();
+        updates.open();
       }
 
       await expect(turn(page)).toHaveText("Blues");

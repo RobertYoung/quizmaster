@@ -119,6 +119,7 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
   const serial = useRef(0)
   const seenBuzzId = useRef('')
   const isMoving = useRef(false)
+  const isAlone = useRef(false)
   const unconfirmed = useRef<UnconfirmedMove | null>(null)
 
   useLayoutEffect(() => {
@@ -136,6 +137,7 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
     ({ serial: newSerial, state }: Snapshot<HostRoom>): boolean => {
       if (newSerial <= serial.current) return false
       serial.current = newSerial
+      isAlone.current = false
       sequence.current = Math.max(sequence.current, state.sequence)
       flushSync(() => {
         setRoom(state)
@@ -160,12 +162,14 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
   const send = useCallback(
     async (path: string, body: object): Promise<boolean> => {
       const sentWith = latest.current.key
+      const heard = serial.current
       try {
         const reply = await request<HostReply>(path, sentWith, { ...body, sequence: ++sequence.current })
         if (latest.current.key === sentWith) receive(reply)
         return reply.isAccepted
       } catch (error) {
-        if (!(error instanceof RequestError)) {
+        // The service has answered since this was sent, so a late or lost reply says nothing about the connection.
+        if (!(error instanceof RequestError) && serial.current === heard) {
           flushSync(() => setIsConnected(false))
           poll.current?.abort()
         }
@@ -202,6 +206,84 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
     refresh()
   }, [refresh])
 
+  const applyAlone = useCallback(({ apply }: Move) => {
+    const { game, room } = latest.current
+    flushSync(() => {
+      if (game.stage.type === 'answer') {
+        const known = findEntries(room, game) ?? { answers: {}, revisions: {} }
+        const id = entriesId(game.gameId, game.stage.questionId)
+        setKeptEntries((kept) => ({ [id]: { ...known, isOpen: false, canReopen: false }, ...kept }))
+      }
+      apply()
+    })
+  }, [])
+
+  // A lost reply does not say whether the phones moved on, so this asks again until it knows or the host carries on alone.
+  const confirmMove = useCallback(
+    (asked: PlacedAction, stage: PhoneStage, since?: number) =>
+      new Promise<Outcome>((resolve) => {
+        const { game, describe, isConnected } = latest.current
+        const next = JSON.stringify(describe({ ...game, stage }))
+        const settle: UnconfirmedMove['settle'] = (outcome) => {
+          unconfirmed.current = null
+          sessionStorage.removeItem(MOVE_STORAGE)
+          if (outcome === 'accepted') published.current = { update: next }
+          resolve(outcome)
+        }
+        const mine = { sequence: since ?? Infinity, settle }
+        unconfirmed.current = mine
+        if (!isConnected) setIsUnconfirmed(true)
+        const ask = async () => {
+          while (unconfirmed.current === mine) {
+            try {
+              // A window that has not heard from the service since loading cannot number a request, and the service may already hold this move.
+              if (serial.current === 0) receive(await request<Snapshot<HostRoom>>('/room/state?seen=', latest.current.key))
+              if (unconfirmed.current !== mine) return
+              if (mine.sequence === Infinity) {
+                mine.sequence = sequence.current + 1
+                sessionStorage.setItem(MOVE_STORAGE, JSON.stringify({ sequence: mine.sequence, asked }))
+              }
+              const isAccepted = await publish(next)
+              if (unconfirmed.current === mine) settle(isAccepted ? 'accepted' : 'refused')
+            } catch {
+              if (unconfirmed.current !== mine) return
+              setIsUnconfirmed(true)
+              await new Promise((wake) => setTimeout(wake, RETRY_MS))
+            }
+          }
+        }
+        ask()
+      }),
+    [publish, receive]
+  )
+
+  const startMove = useCallback(
+    (asked: PlacedAction, since?: number) => {
+      // The host pressed this without seeing what the last press did, so it may no longer be what they want.
+      if (isMoving.current) return
+      isMoving.current = true
+      const timer = setTimeout(() => setIsWaiting(true), WAITING_NOTICE_MS)
+      enqueue(async () => {
+        try {
+          const planned = latest.current.planMove(asked)
+          if (!planned) return
+          const isWithPhones = latest.current.key !== null && !isAlone.current
+          const outcome = isWithPhones ? await confirmMove(asked, planned.stage, since) : 'alone'
+          if (outcome === 'alone') applyAlone(planned)
+          if (outcome === 'accepted') flushSync(planned.apply)
+        } finally {
+          // A move saved before a reload may no longer fit the game, and must not come back on the next one.
+          sessionStorage.removeItem(MOVE_STORAGE)
+          clearTimeout(timer)
+          setIsWaiting(false)
+          setIsUnconfirmed(false)
+          isMoving.current = false
+        }
+      })
+    },
+    [enqueue, confirmMove, applyAlone]
+  )
+
   useEffect(() => {
     if (isServiceAvailable && key === null) refresh()
   }, [key, refresh])
@@ -209,17 +291,11 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
   useEffect(() => {
     if (key === null) return
     let isStopped = false
-    let finishFirstPoll = () => {}
     published.current = { update: '' }
     serial.current = 0
-    const firstPoll = new Promise<void>((resolve) => (finishFirstPoll = resolve))
-    enqueue(() => firstPoll)
-    enqueue(() => {
-      const saved = JSON.parse(sessionStorage.getItem(MOVE_STORAGE) ?? 'null')
-      sessionStorage.removeItem(MOVE_STORAGE)
-      const { room, planMove } = latest.current
-      if (saved && room && room.acceptedSequence >= saved.sequence) flushSync(() => planMove(saved.asked)?.apply())
-    })
+    // A reload does not settle a move the phones may have taken, so it stays pending until the service says or the host carries on alone.
+    const saved = JSON.parse(sessionStorage.getItem(MOVE_STORAGE) ?? 'null')
+    if (saved) startMove(saved.asked, saved.sequence)
 
     const follow = async () => {
       let tag = ''
@@ -242,11 +318,9 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
           }
           tag = ''
           flushSync(() => setIsConnected(false))
-          finishFirstPoll()
           await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
         } finally {
           clearTimeout(timer)
-          finishFirstPoll()
         }
       }
     }
@@ -255,9 +329,8 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
     return () => {
       isStopped = true
       poll.current?.abort()
-      finishFirstPoll()
     }
-  }, [key, enqueue, forget, receive])
+  }, [key, forget, receive, startMove])
 
   useEffect(() => {
     if (key === null || !isConnected) return
@@ -268,71 +341,9 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
     })
   }, [update, key, isConnected, enqueue, publish])
 
-  const applyAlone = ({ apply }: Move) => {
-    const { game, room } = latest.current
-    flushSync(() => {
-      if (game.stage.type === 'answer') {
-        const known = findEntries(room, game) ?? { answers: {}, revisions: {} }
-        const id = entriesId(game.gameId, game.stage.questionId)
-        setKeptEntries((kept) => ({ [id]: { ...known, isOpen: false, canReopen: false }, ...kept }))
-      }
-      apply()
-    })
-  }
-
-  // A lost reply does not say whether the phones moved on, so this asks again until it knows or the host carries on alone.
-  const confirmMove = (asked: PlacedAction, stage: PhoneStage) =>
-    new Promise<Outcome>((resolve) => {
-      const { game, describe } = latest.current
-      const next = JSON.stringify(describe({ ...game, stage }))
-      const settle: UnconfirmedMove['settle'] = (outcome) => {
-        unconfirmed.current = null
-        sessionStorage.removeItem(MOVE_STORAGE)
-        if (outcome === 'accepted') published.current = { update: next }
-        resolve(outcome)
-      }
-      const mine = { sequence: sequence.current + 1, settle }
-      unconfirmed.current = mine
-      sessionStorage.setItem(MOVE_STORAGE, JSON.stringify({ sequence: mine.sequence, asked }))
-      const ask = async () => {
-        while (unconfirmed.current === mine) {
-          try {
-            const isAccepted = await publish(next)
-            if (unconfirmed.current === mine) settle(isAccepted ? 'accepted' : 'refused')
-          } catch {
-            if (unconfirmed.current !== mine) return
-            setIsUnconfirmed(true)
-            await new Promise((wake) => setTimeout(wake, RETRY_MS))
-          }
-        }
-      }
-      ask()
-    })
-
   const move = (asked: PlacedAction) => {
-    if (key === null) {
-      planMove(asked)?.apply()
-      return
-    }
-    // The host pressed this without seeing what the last press did, so it may no longer be what they want.
-    if (isMoving.current) return
-    isMoving.current = true
-    const timer = setTimeout(() => setIsWaiting(true), WAITING_NOTICE_MS)
-    enqueue(async () => {
-      try {
-        const { key, isConnected, planMove } = latest.current
-        const planned = planMove(asked)
-        if (!planned) return
-        const outcome = key !== null && isConnected ? await confirmMove(asked, planned.stage) : 'alone'
-        if (outcome === 'alone') applyAlone(planned)
-        if (outcome === 'accepted') flushSync(planned.apply)
-      } finally {
-        clearTimeout(timer)
-        setIsWaiting(false)
-        setIsUnconfirmed(false)
-        isMoving.current = false
-      }
-    })
+    if (key === null) planMove(asked)?.apply()
+    else startMove(asked)
   }
 
   const start = (path: string, body: object, onStarted: (key: string) => void) => {
@@ -381,7 +392,11 @@ export function usePhoneRoom({ game, planMove, onBuzz, readSavedGame }: PhoneRoo
       })
     },
     move,
-    carryOn: () => unconfirmed.current?.settle('alone'),
+    carryOn: () => {
+      if (!unconfirmed.current) return
+      isAlone.current = true
+      unconfirmed.current.settle('alone')
+    },
     dismissProblem: () => setProblem(''),
   }
 }

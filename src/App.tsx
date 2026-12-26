@@ -108,7 +108,7 @@ function GameScreen() {
   const view = getAudienceView()
   const presenter = usePresenter(view)
   const { isPresenting } = presenter
-  const isRoomBarShown = room !== null || (phones.problem !== '' && currentPage !== 'setup')
+  const isRoomBarShown = room !== null || phones.isUnconfirmed || (phones.problem !== '' && currentPage !== 'setup')
 
   useEffect(() => savePage(currentPage), [currentPage])
 
