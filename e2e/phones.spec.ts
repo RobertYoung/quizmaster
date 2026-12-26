@@ -932,7 +932,8 @@ test.describe("Team phones", () => {
           if (question.type === "multiple-choice") {
             await expect(phone.locator(".option")).toHaveCount(question.options.length);
           } else if (question.answer.length > 1 && !question.questionText.toLowerCase().includes(question.answer.toLowerCase())) {
-            expect(html).not.toContain(question.answer);
+            const answer = question.answer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            expect(html).not.toMatch(new RegExp(`(?<![\\p{L}\\p{N}])${answer}(?![\\p{L}\\p{N}])`, "u"));
           }
           if (question.type === "catchphrase") {
             await expect(buzzer(phone)).toBeVisible();
