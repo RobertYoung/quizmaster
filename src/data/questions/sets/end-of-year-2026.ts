@@ -710,8 +710,8 @@ export const endOfYear2026: QuestionSet = {
           questionText: "Which famous landmark is this?",
           imageUrl: "/images/quiz/2026/tea-set.webp",
           zoom: {
-            focusX: 16,
-            focusY: 72,
+            focusX: 11,
+            focusY: 77,
             startScale: 8
           },
           answer: "The Great Wall of China",
