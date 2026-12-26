@@ -5,7 +5,7 @@ import { startService, Service } from "../server/testService";
 
 const Y2026 = "end-of-year-2026";
 const NEWS = 0;
-const FINALE = 8;
+const FINALE = 9;
 const ZOOM_QUESTION = 3;
 
 interface Seed {

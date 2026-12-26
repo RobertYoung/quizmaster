@@ -1048,6 +1048,80 @@ export const endOfYear2026: QuestionSet = {
       ]
     },
     {
+      id: "bonus-2026",
+      name: "Bonus Round",
+      description: "Five very hard questions, each worth 20 points",
+      icon: "⭐",
+      color: "#a16207",
+      questionCount: 5,
+      questions: [
+        {
+          id: "bonus-2026-1",
+          categoryId: "bonus-2026",
+          questionNumber: 1,
+          type: "text",
+          questionText: "Which sport made its Olympic debut at the 2026 Winter Olympics?",
+          answer: "Ski mountaineering",
+          acceptableAnswers: [
+            "Skimo",
+            "Ski-mountaineering",
+            "Ski mo"
+          ],
+          points: 20,
+          sourceUrl: "https://www.nbcolympics.com/news/ski-mountaineering-2026-milan-cortina-winter-olympics"
+        },
+        {
+          id: "bonus-2026-2",
+          categoryId: "bonus-2026",
+          questionNumber: 2,
+          type: "text",
+          questionText: "Trenčín was one of the two European Capitals of Culture for 2026. Which country is it in?",
+          answer: "Slovakia",
+          acceptableAnswers: [
+            "Slovak Republic",
+            "The Slovak Republic"
+          ],
+          points: 20,
+          sourceUrl: "https://culture.ec.europa.eu/news/two-european-capitals-of-culture-in-2026"
+        },
+        {
+          id: "bonus-2026-3",
+          categoryId: "bonus-2026",
+          questionNumber: 3,
+          type: "text",
+          questionText: "In which Yorkshire spa town was the missing Agatha Christie found in December 1926?",
+          answer: "Harrogate",
+          points: 20,
+          sourceUrl: "https://www.agathachristie.com/about-christie"
+        },
+        {
+          id: "bonus-2026-4",
+          categoryId: "bonus-2026",
+          questionNumber: 4,
+          type: "text",
+          questionText: "Which noble gas takes its name from the Greek word for “stranger”?",
+          answer: "Xenon",
+          points: 20,
+          sourceUrl: "https://www.webelements.com/xenon/history.html"
+        },
+        {
+          id: "bonus-2026-5",
+          categoryId: "bonus-2026",
+          questionNumber: 5,
+          type: "text",
+          questionText: "Fidelio is the only opera written by which composer?",
+          answer: "Beethoven",
+          acceptableAnswers: [
+            "Ludwig van Beethoven",
+            "Van Beethoven",
+            "Ludwig Beethoven"
+          ],
+          points: 20,
+          sourceUrl: "https://www.eno.org/operas/fidelio/"
+        }
+      ]
+    },
+    {
       id: "catchphrase-2026",
       name: "Catchphrase",
       description: "Say what you see before the whole picture is unwrapped",

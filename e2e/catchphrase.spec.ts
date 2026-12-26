@@ -1,6 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 
-const FINALE = 8;
+const FINALE = 9;
 const NEWS = 0;
 const SPORT = 1;
 const MUSIC = 2;
@@ -69,7 +69,7 @@ test.describe("Catchphrase round", () => {
     await page.goto("/");
     await expect(page.getByText("2 categories, 5 questions")).toBeVisible();
     await page.locator("button").filter({ hasText: "Example Quiz" }).first().click();
-    await expect(page.getByText("9 categories", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("10 categories", { exact: true })).toHaveCount(1);
 
     await openRound(page, ["Reds"]);
     await page.keyboard.press("ArrowLeft");
@@ -212,7 +212,7 @@ test.describe("Catchphrase round", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
 
-    await expect(page.getByText("Question 65 of 72")).toBeVisible();
+    await expect(page.getByText("Question 70 of 77")).toBeVisible();
     await expectCovered(page);
     await expect(page.getByText("Pigs in blankets")).toHaveCount(0);
   });
