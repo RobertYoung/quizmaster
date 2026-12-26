@@ -166,33 +166,37 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "sport-2026",
           questionNumber: 2,
           type: "text",
-          questionText: "What surface do the players compete on at Wimbledon?",
-          answer: "Grass",
-          acceptableAnswers: [
-            "Grass courts"
-          ],
+          questionText: "Which country won the men’s football World Cup in July 2026?",
+          answer: "Spain",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Wimbledon_Championships"
+          sourceUrl: "https://inside.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey"
         },
         {
           id: "sport-2026-3",
           categoryId: "sport-2026",
           questionNumber: 3,
           type: "text",
-          questionText: "Which country plays England for the Ashes in cricket?",
-          answer: "Australia",
+          questionText: "Which Scottish city hosted the Commonwealth Games in the summer of 2026?",
+          answer: "Glasgow",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Ashes"
+          sourceUrl: "https://www.glasgow2026.com/"
         },
         {
           id: "sport-2026-4",
           categoryId: "sport-2026",
           questionNumber: 4,
           type: "text",
-          questionText: "Which country did sprinter Usain Bolt represent?",
-          answer: "Jamaica",
+          questionText: "In which sport did Matt Weston win two gold medals for Team GB at the 2026 Winter Olympics?",
+          answer: "Skeleton",
+          acceptableAnswers: [
+            "The skeleton",
+            "Skeleton racing",
+            "Skeleton bob",
+            "Bob skeleton",
+            "Skeleton bobsleigh"
+          ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Usain_Bolt"
+          sourceUrl: "https://www.teamgb.com/article/matt-weston-and-tabitha-stoecker-soar-to-mixed-team-skeleton-gold/5bspGQLz7GP8k8G47Zs3sv"
         },
         {
           id: "sport-2026-5",
@@ -226,18 +230,16 @@ export const endOfYear2026: QuestionSet = {
           id: "sport-2026-7",
           categoryId: "sport-2026",
           questionNumber: 7,
-          type: "multiple-choice",
-          questionText: "How many red balls are on the table at the start of a standard frame of snooker?",
-          options: [
-            "12",
-            "15",
-            "18",
-            "21"
+          type: "text",
+          questionText: "Who scored the only goal of the 2026 men’s World Cup final?",
+          answer: "Ferran Torres",
+          acceptableAnswers: [
+            "Torres",
+            "Ferran Torres García",
+            "Ferran Torres Garcia"
           ],
-          correctOptionIndex: 1,
-          answer: "15",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Snooker"
+          sourceUrl: "https://inside.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey"
         },
         {
           id: "sport-2026-8",
@@ -257,7 +259,7 @@ export const endOfYear2026: QuestionSet = {
     {
       id: "music-2026",
       name: "Music",
-      description: "From the Beatles to the 2026 Grammys",
+      description: "From Eurovision to the 2026 Grammys",
       icon: "🎵",
       color: "#9333ea",
       questionCount: 8,
@@ -279,11 +281,18 @@ export const endOfYear2026: QuestionSet = {
           id: "music-2026-2",
           categoryId: "music-2026",
           questionNumber: 2,
-          type: "text",
-          questionText: "What colour is the submarine in the title of the Beatles’ song from Revolver?",
-          answer: "Yellow",
+          type: "multiple-choice",
+          questionText: "Which city hosted the Eurovision Song Contest in May 2026?",
+          options: [
+            "Liverpool",
+            "Malmö",
+            "Vienna",
+            "Basel"
+          ],
+          correctOptionIndex: 2,
+          answer: "Vienna",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Yellow_Submarine_(song)"
+          sourceUrl: "https://www.rte.ie/entertainment/2026/0516/1573733-bulgaria-wins-eurovision-song-contest-in-vienna/"
         },
         {
           id: "music-2026-3",
@@ -322,14 +331,10 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "music-2026",
           questionNumber: 5,
           type: "text",
-          questionText: "Which member of Queen wrote Bohemian Rhapsody?",
-          answer: "Freddie Mercury",
-          acceptableAnswers: [
-            "Mercury",
-            "Freddy Mercury"
-          ],
+          questionText: "In which city were the BRIT Awards held in February 2026, the first time they had left London?",
+          answer: "Manchester",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Bohemian_Rhapsody"
+          sourceUrl: "https://officialcharts.com/chart-news/brit-awards-2026-winners-list/"
         },
         {
           id: "music-2026-6",
@@ -348,18 +353,14 @@ export const endOfYear2026: QuestionSet = {
           id: "music-2026-7",
           categoryId: "music-2026",
           questionNumber: 7,
-          type: "multiple-choice",
-          questionText: "Which instrument takes the solo part in Vivaldi’s Four Seasons?",
-          options: [
-            "Flute",
-            "Cello",
-            "Piano",
-            "Violin"
+          type: "text",
+          questionText: "Fifty years ago, in 1976, which group won Eurovision for the United Kingdom with Save Your Kisses for Me?",
+          answer: "Brotherhood of Man",
+          acceptableAnswers: [
+            "The Brotherhood of Man"
           ],
-          correctOptionIndex: 3,
-          answer: "Violin",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Four_Seasons_(Vivaldi)"
+          sourceUrl: "https://eurovision.com/eurovision-song-contest/the-hague-1976/"
         },
         {
           id: "music-2026-8",
@@ -438,40 +439,39 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "screen-2026",
           questionNumber: 4,
           type: "text",
-          questionText: "What is the Doctor’s time machine called in Doctor Who?",
-          answer: "TARDIS",
+          questionText: "Which Pixar sequel brought Woody and Buzz Lightyear back to cinemas in June 2026?",
+          answer: "Toy Story 5",
           acceptableAnswers: [
-            "The TARDIS",
-            "Tardis"
+            "Toy Story Five",
+            "Toy Story V"
           ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Doctor_Who"
+          sourceUrl: "https://abc7.com/post/toy-story-5-rakes-biggest-box-office-debut-year-franchise-best-160-million/19355547/"
         },
         {
           id: "screen-2026-5",
           categoryId: "screen-2026",
           questionNumber: 5,
           type: "text",
-          questionText: "Which frog hosts The Muppet Show?",
-          answer: "Kermit",
+          questionText: "Who directed The Odyssey, the film of Homer’s epic poem released in July 2026?",
+          answer: "Christopher Nolan",
           acceptableAnswers: [
-            "Kermit the Frog"
+            "Nolan",
+            "Chris Nolan",
+            "Sir Christopher Nolan"
           ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Muppet_Show"
+          sourceUrl: "https://editorial.rottentomatoes.com/article/weekend-box-office-the-odyssey-holds-strong-to-dominate-with-87-million/"
         },
         {
           id: "screen-2026-6",
           categoryId: "screen-2026",
           questionNumber: 6,
           type: "text",
-          questionText: "In Wallace and Gromit, which of the pair is the dog?",
-          answer: "Gromit",
-          acceptableAnswers: [
-            "Grommit"
-          ],
+          questionText: "Which film won Best Picture at the Oscars in March 2026?",
+          answer: "One Battle After Another",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Wallace_and_Gromit"
+          sourceUrl: "https://abc7.com/post/oscars-2026-battle-another-wins-best-picture-98th-academy-awards/18719481/"
         },
         {
           id: "screen-2026-7",
@@ -519,23 +519,32 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "nature-2026",
           questionNumber: 1,
           type: "text",
-          questionText: "Which planet is nicknamed the Red Planet?",
-          answer: "Mars",
+          questionText: "Which wildlife broadcaster celebrated his 100th birthday in May 2026?",
+          answer: "David Attenborough",
+          acceptableAnswers: [
+            "Attenborough",
+            "Sir David Attenborough",
+            "Sir David"
+          ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Mars"
+          sourceUrl: "https://rspb.org.uk/whats-happening/news/happy-birthday-sir-david-attenborough"
         },
         {
           id: "nature-2026-2",
           categoryId: "nature-2026",
           questionNumber: 2,
-          type: "text",
-          questionText: "How many arms does an octopus have?",
-          answer: "Eight",
-          acceptableAnswers: [
-            "8"
+          type: "multiple-choice",
+          questionText: "How many hearts does an octopus have?",
+          options: [
+            "One",
+            "Two",
+            "Three",
+            "Four"
           ],
+          correctOptionIndex: 2,
+          answer: "Three",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Octopus"
+          sourceUrl: "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
         },
         {
           id: "nature-2026-3",
@@ -561,18 +570,14 @@ export const endOfYear2026: QuestionSet = {
           id: "nature-2026-4",
           categoryId: "nature-2026",
           questionNumber: 4,
-          type: "multiple-choice",
-          questionText: "Which gas do green plants take in to make sugars during photosynthesis?",
-          options: [
-            "Oxygen",
-            "Nitrogen",
-            "Carbon dioxide",
-            "Helium"
+          type: "text",
+          questionText: "What colour is a polar bear’s skin underneath its fur?",
+          answer: "Black",
+          acceptableAnswers: [
+            "Jet black"
           ],
-          correctOptionIndex: 2,
-          answer: "Carbon dioxide",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Photosynthesis"
+          sourceUrl: "https://www.wwf.org.uk/learn/fascinating-facts/polar-bears"
         },
         {
           id: "nature-2026-5",
@@ -613,13 +618,17 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "nature-2026",
           questionNumber: 7,
           type: "text",
-          questionText: "Which falcon hunts with a high-speed dive called a stoop and is famous for its record speed?",
-          answer: "Peregrine falcon",
+          questionText: "A hundred years ago, in March 1926, which American launched the world’s first liquid-fuelled rocket?",
+          answer: "Robert Goddard",
           acceptableAnswers: [
-            "Peregrine"
+            "Goddard",
+            "Robert H. Goddard",
+            "Robert H Goddard",
+            "Robert Hutchings Goddard",
+            "Dr Robert Goddard"
           ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Peregrine_falcon"
+          sourceUrl: "https://www.nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer/"
         },
         {
           id: "nature-2026-8",
@@ -649,15 +658,23 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "history-2026",
           questionNumber: 1,
           type: "text",
-          questionText: "Which river flows through London beneath Tower Bridge?",
-          answer: "Thames",
+          questionText: "Which country celebrated its 250th birthday on 4 July 2026?",
+          answer: "United States",
           acceptableAnswers: [
-            "The Thames",
-            "River Thames",
-            "The River Thames"
+            "The United States",
+            "United States of America",
+            "The United States of America",
+            "USA",
+            "The USA",
+            "US",
+            "America",
+            "The US",
+            "U.S.",
+            "U.S.A.",
+            "The States"
           ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/River_Thames"
+          sourceUrl: "https://www.nbcnewyork.com/250-america-anniversary/america250-everything-you-need-to-know-about-our-nations-big-birthday-celebration/6409161/"
         },
         {
           id: "history-2026-2",
@@ -717,10 +734,18 @@ export const endOfYear2026: QuestionSet = {
           categoryId: "history-2026",
           questionNumber: 5,
           type: "text",
-          questionText: "What is the capital of Australia?",
-          answer: "Canberra",
+          questionText: "Which American highway, nicknamed the Mother Road, turned 100 in 2026?",
+          answer: "Route 66",
+          acceptableAnswers: [
+            "US Route 66",
+            "U.S. Route 66",
+            "Highway 66",
+            "US 66",
+            "Route sixty-six",
+            "US Highway 66"
+          ],
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Canberra"
+          sourceUrl: "https://www.ksat.com/news/2026/04/08/eight-states-three-time-zones-and-a-ton-of-history-take-a-trip-down-route-66-as-it-turns-100/"
         },
         {
           id: "history-2026-6",
@@ -933,18 +958,18 @@ export const endOfYear2026: QuestionSet = {
           id: "christmas-2026-3",
           categoryId: "christmas-2026",
           questionNumber: 3,
-          type: "text",
-          questionText: "On what date does the UK celebrate Boxing Day?",
-          answer: "26 December",
-          acceptableAnswers: [
-            "December 26",
-            "26th December",
-            "December 26th",
-            "26",
-            "12"
+          type: "multiple-choice",
+          questionText: "In which country is a KFC meal a popular Christmas tradition?",
+          options: [
+            "Mexico",
+            "Japan",
+            "Norway",
+            "Australia"
           ],
+          correctOptionIndex: 1,
+          answer: "Japan",
           points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Boxing_Day"
+          sourceUrl: "https://www.bbc.com/worklife/article/20161216-why-japan-celebrates-christmas-with-kfc"
         },
         {
           id: "christmas-2026-4",
