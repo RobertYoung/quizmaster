@@ -411,7 +411,9 @@ export const endOfYear2026: QuestionSet = {
           acceptableAnswers: [
             "Orange marmalade",
             "Marmalade sandwich",
-            "Marmalade sandwiches"
+            "Marmalade sandwiches",
+            "Paddington",
+            "Paddington Bear"
           ],
           funFact: "Paddington keeps a marmalade sandwich under his hat.",
           points: 10,
@@ -1363,7 +1365,8 @@ export const endOfYear2026: QuestionSet = {
           acceptableAnswers: [
             "Winnie the Pooh",
             "Pooh",
-            "Pooh Bear"
+            "Pooh Bear",
+            "Hundred Acre Wood"
           ],
           funFact: "The honey is a clue to A. A. Milne’s 1926 book.",
           points: 10,
