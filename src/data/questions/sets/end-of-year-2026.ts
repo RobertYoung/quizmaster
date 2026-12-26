@@ -1,4 +1,5 @@
 import { QuestionSet } from "../../../types";
+import { backwardsTunes2026 } from "./end-of-year-2026-tunes";
 
 export const endOfYear2026: QuestionSet = {
   id: "end-of-year-2026",
@@ -184,19 +185,7 @@ export const endOfYear2026: QuestionSet = {
       color: "#9333ea",
       questionCount: 6,
       questions: [
-        {
-          id: "music-2026-1",
-          categoryId: "music-2026",
-          questionNumber: 1,
-          type: "text",
-          questionText: "Which Frozen character sings Let It Go?",
-          answer: "Elsa",
-          acceptableAnswers: [
-            "Queen Elsa"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Let_It_Go"
-        },
+        backwardsTunes2026[0],
         {
           id: "music-2026-3",
           categoryId: "music-2026",
@@ -214,36 +203,8 @@ export const endOfYear2026: QuestionSet = {
           points: 10,
           sourceUrl: "https://en.wikipedia.org/wiki/Spice_Girls"
         },
-        {
-          id: "music-2026-4",
-          categoryId: "music-2026",
-          questionNumber: 3,
-          type: "multiple-choice",
-          questionText: "Who won Album of the Year at the 2026 Grammys?",
-          options: [
-            "Kendrick Lamar",
-            "Lady Gaga",
-            "Bad Bunny",
-            "Sabrina Carpenter"
-          ],
-          correctOptionIndex: 2,
-          answer: "Bad Bunny",
-          points: 10,
-          sourceUrl: "https://pitchfork.com/news/bad-bunny-wins-album-of-the-year-at-2026-grammys/"
-        },
-        {
-          id: "music-2026-6",
-          categoryId: "music-2026",
-          questionNumber: 4,
-          type: "text",
-          questionText: "Whose 1985 single Running Up That Hill found a new audience through Stranger Things?",
-          answer: "Kate Bush",
-          acceptableAnswers: [
-            "Bush"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/Running_Up_That_Hill"
-        },
+        backwardsTunes2026[1],
+        backwardsTunes2026[2],
         {
           id: "music-2026-7",
           categoryId: "music-2026",
@@ -257,22 +218,7 @@ export const endOfYear2026: QuestionSet = {
           points: 10,
           sourceUrl: "https://eurovision.com/eurovision-song-contest/the-hague-1976/"
         },
-        {
-          id: "music-2026-8",
-          categoryId: "music-2026",
-          questionNumber: 6,
-          type: "text",
-          questionText: "Who wrote the keyboard collection The Well-Tempered Clavier?",
-          answer: "Johann Sebastian Bach",
-          acceptableAnswers: [
-            "Bach",
-            "J S Bach",
-            "J.S. Bach",
-            "JS Bach"
-          ],
-          points: 10,
-          sourceUrl: "https://en.wikipedia.org/wiki/The_Well-Tempered_Clavier"
-        }
+        backwardsTunes2026[3]
       ]
     },
     {

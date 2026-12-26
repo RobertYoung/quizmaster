@@ -42,4 +42,17 @@ export interface CatchphraseQuestion extends BaseQuestion {
   }
 }
 
-export type Question = TextQuestion | MultipleChoiceQuestion | PictureQuestion | CatchphraseQuestion
+export interface Tune {
+  bpm: number
+  melody: string
+  chords: string
+  isOomPah?: boolean
+}
+
+export interface SoundQuestion extends BaseQuestion {
+  type: 'sound'
+  tune: Tune
+  acceptableAnswers?: string[]
+}
+
+export type Question = TextQuestion | MultipleChoiceQuestion | PictureQuestion | CatchphraseQuestion | SoundQuestion

@@ -39,6 +39,7 @@ export function publicQuestion(question: Question, isRevealed: boolean): Questio
 
   switch (question.type) {
     case 'text':
+    case 'sound':
       return { ...shared, type: 'text' }
     case 'multiple-choice':
       return {
