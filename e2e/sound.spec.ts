@@ -42,7 +42,7 @@ async function recordPlayedClips(page: Page) {
   });
 }
 
-const [twinkle] = backwardsTunes2026;
+const [twinkle, happyBirthday] = backwardsTunes2026;
 const secrets = [twinkle.answer, ...(twinkle.acceptableAnswers ?? []), twinkle.tune.melody, twinkle.tune.chords, "melody", "chords", "bpm", "sourceUrl", "wikipedia"];
 const TEXT_QUESTION_FIELDS = ["answer", "categoryId", "id", "points", "questionNumber", "questionText", "type"];
 
@@ -171,6 +171,39 @@ test.describe("Sound clues", () => {
       await expect(page.getByText(twinkle.answer, { exact: true })).toBeVisible();
       await expect.poll(() => sent.some((body) => body.includes('"isRevealed":true'))).toBe(true);
       expectNoSecrets(sent.join("\n"));
+    } finally {
+      await service.stop();
+    }
+  });
+
+  test("with a phone room open, the next song shows only its own play button", async ({ page }) => {
+    const service = await startService();
+    try {
+      await recordPlayedClips(page);
+      await seedQuiz(page, happyBirthday.id, service.hostUrl);
+      await button(page, "Settings").click();
+      await button(page, "Team phones").click();
+      await button(page, "Open phone room").click();
+      await button(page, "Back to the quiz").click();
+      await expect(page.getByRole("status", { name: "Phone room" })).toContainText("Phone room live");
+
+      await page.keyboard.press("Space");
+      await expect(page.getByText(happyBirthday.answer, { exact: true })).toBeVisible();
+      await expect.poll(() => playedCount(page)).toBe(1);
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByText(happyBirthday.answer, { exact: true })).toHaveCount(0);
+      await expect(button(page, /Play backwards/)).toBeVisible();
+
+      const clueButtons = button(page, /Play (back|for)wards|Stop/);
+      await expect(clueButtons).toHaveCount(1);
+      await expect(clueButtons).toHaveText(/Play backwards/);
+
+      await page.keyboard.press("p");
+      await expect(clueButtons).toHaveText(/Stop/);
+      await expect.poll(() => playedCount(page)).toBe(2);
+      await page.keyboard.press("p");
+      await expect(clueButtons).toHaveText(/Play backwards/);
+      expect(await playedCount(page)).toBe(2);
     } finally {
       await service.stop();
     }
